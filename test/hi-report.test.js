@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — `scripts/hi-report.mjs` 测试。
+ * dsh-plugin-teamflow-auf — `scripts/hi-report.mjs` 测试。
  *
  * 它守的是**度量本身**：本仓曾长期按「humanIntervention 8/23 = 35%」排优先级，而那个数字取自
  * 早于 2026-09-17 的 23 个 run。**没有可复跑的度量，旧数字就会一直驱动错误的优先级**。

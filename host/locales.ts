@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — host 侧语言层机制（纯函数 + 词典装配，叶子层）。
+ * dsh-plugin-teamflow-auf — host 侧语言层机制（纯函数 + 词典装配，叶子层）。
  *
  * 为什么需要（PRD r9）：DSH 的 zh/en 只在浏览器侧（`@deepseek-ai/dsh-client-locale`），
  * host 侧原本**无 i18n**——完成汇报、工具返回、流水线日志、产物文档一律中文。

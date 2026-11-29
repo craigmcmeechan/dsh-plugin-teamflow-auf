@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 画布视图数学与视图模式（client/viewport.ts）单测。
+ * dsh-plugin-teamflow-auf — 画布视图数学与视图模式（client/viewport.ts）单测。
  *
  * 为什么必须有（issue #10）：客户端**没有 DOM 测试基建**（无 jsdom/happy-dom），触摸手势在 CI 里
  * 根本验不了。所以把可判定的部分抽成纯函数，在这里锁死；剩下的 DOM 接线只能真机手测 ——

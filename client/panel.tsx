@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 全局面板 + 右栏 run 详情 tab（v0.1.8 ①）。
+ * dsh-plugin-teamflow-auf — 全局面板 + 右栏 run 详情 tab（v0.1.8 ①）。
  *
  * 与 conversation.view tab（会话内工作台）的分工：
  * - 全局面板挂在**应用外壳**的 root slot 上：`sidebar.panellist`（侧边栏图标）+
@@ -17,7 +17,7 @@ import { bugOpenReasonKey } from './bug-open-reason.js'
 import { useUpdateStatus, UpgradeButton, canOneClick, UpdateHint } from './update-ui.js'
 
 /* ── 右栏 run tab 的类型标识（host 生成地址，client 只解析） ────────── */
-export const RUN_TAB_ID = 'dsh-plugin-teamflow/run'
+export const RUN_TAB_ID = 'dsh-plugin-teamflow-auf/run'
 export const RUN_TAB_KIND = 'teamflow-run'
 export const RUN_TAB_PATTERN = 'dsh-resource://teamflow/run/**'
 

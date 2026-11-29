@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — QA 打回轮次「跨 resume 累计」的界线测试。
+ * dsh-plugin-teamflow-auf — QA 打回轮次「跨 resume 累计」的界线测试。
  *
  * 事故（2026-10-27 tf-mvpjqs87-14qdxa）：轮次计数是 QA 阶段内的局部变量（`let round = 0`），
  * 用户在 20:09 点了中断、8 小时后 resume —— QA 又从「第 1 轮」开始打回，同一个 run 一路打到第 3 轮，

@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 空收尾文件兜底（A 档止损）行为级测试。
+ * dsh-plugin-teamflow-auf — 空收尾文件兜底（A 档止损）行为级测试。
  *
  * 契约（2026-09-27，实测依据 tf-muigy5eq-dw5dv0 r12）：
  * - 推理模型空收尾（DeepSeek 实测：`finish kind=stop`，reasoning 之后、正文之前被服务端收尾，

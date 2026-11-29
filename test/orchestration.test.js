@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 流水线编排行为测试（v0.2.5：把 executePipeline 从「不可测」变成可测）。
+ * dsh-plugin-teamflow-auf — 流水线编排行为测试（v0.2.5：把 executePipeline 从「不可测」变成可测）。
  *
  * **为什么需要它**：此前编排层没有任何行为级回归——1,078 行的 `executePipeline` 只能靠源码正则
  * （smoke 那几十条 `pipeline：…`）和人工跑真机来验证。改一行编排逻辑，影响面要跑一整轮 LLM 才知道。
@@ -971,12 +971,12 @@ console.log('\n[23] 确认单断点带补录续跑 ⇒ 回退重跑 PRD；PRD �
   mkdirSync(work, { recursive: true })
   const seen = []
   // 会话日志（确认单人工批准闸门要读它）：`source.kind==='user'` 才是人说的；插件注入的汇报是
-  // `plugin:dsh-plugin-teamflow`。默认空 ⇒ 等价「暂停后没人说过话」，各用例自己按需注入。
+  // `plugin:dsh-plugin-teamflow-auf`。默认空 ⇒ 等价「暂停后没人说过话」，各用例自己按需注入。
   let sessionEvents = []
   const humanEvent = (t) => ({ type: 'user/message', time: t, data: { content: [{ type: 'text', text: '批准' }], source: { kind: 'user' } } })
   /** 人打字但**不是批准**（用于「说过话 ≠ 批准」的用例）。 */
   const humanTextEvent = (t, text) => ({ type: 'user/message', time: t, data: { content: [{ type: 'text', text }], source: { kind: 'user' } } })
-  const pluginNoticeEvent = (t) => ({ type: 'user/message', time: t, data: { content: [{ type: 'text', text: '【团队研发流水线汇报】…' }], source: { kind: 'plugin:dsh-plugin-teamflow', form: 'notice' } } })
+  const pluginNoticeEvent = (t) => ({ type: 'user/message', time: t, data: { content: [{ type: 'text', text: '【TeamFlow AUF 流水线汇报】…' }], source: { kind: 'plugin:dsh-plugin-teamflow-auf', form: 'notice' } } })
   // `resumeRun` 要能从 runtime.agents 取到 agent（测试 [21] 那里取不到 ⇒ 只能观测到「被拒/放行」，
   // 观测不到回退是否真的发生）。这里给它一个假 agent，才能把「PRD 真的重跑了」断言出来。
   const fakeParent = {

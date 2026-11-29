@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — token 计量（accumulateSessionUsage）行为测试。
+ * dsh-plugin-teamflow-auf — token 计量（accumulateSessionUsage）行为测试。
  * 背景（2026-09-07 实锤 r38 usage 全空）：宿主新版 Session（session v2）已无 `events` 属性/getter，
  * 旧实现读 session.events = undefined → accumulateSessionUsage 返回 null → stage usage 全 null →
  * backlog 任务卡与流水线图卡详情无「TOKEN · 官方口径」（task-37 有、task-38 无）。

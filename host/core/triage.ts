@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — 需求分诊路由（ADR-0004）。
+ * dsh-plugin-teamflow-auf core — 需求分诊路由（ADR-0004）。
  * - MODE_REGISTRY：5 档流水线策略表（full/medium/lite/tech/patch），各档声明阶段集/PRD 形态/护栏。
  * - suggestMode：正则预筛（给模型参考信号 + 模型不可用时的兜底）。
  * - runTriage：**模型驱动分诊**——spawn 分诊分析师子代理思考一轮，产出结构化裁决（mode/性质/UI/复杂度/理由）。
@@ -216,11 +216,11 @@ export function contractsForDeliverable(host: ArtifactHost, kind: ArtifactKind, 
  * **本机已安装的 dsh 插件** = 任何 dsh 插件开发者机器上**必然存在**的样本来源（首选项）。
  *
  * 由来（2026-09-21 用户实锤追问「指向的是不是都是我本地的目录，那如果用户没有的话会导致什么结果」）：
- * 旧实现在 prompt 里写「去读**本仓**同类插件样本（`plugins/dsh-plugin-teamflow`）」——那是**本仓相对路径**：
+ * 旧实现在 prompt 里写「去读**本仓**同类插件样本（`plugins/dsh-plugin-teamflow-auf`）」——那是**本仓相对路径**：
  *  - **只在工作区位于我们仓库的 `plugins/` 下时成立**（probe-v2 恰好如此，于是"有参考"是**测试被喂了答案**）；
  *  - 而 `npm pack` 实测发布包**只有 10 个文件**（`lib/*` + `package.json` + `cordis.patch.yml` + README），
  *    **源码 `client/index.tsx` / `host/index.ts` 根本不发布** → npm 用户的机器上：① 没有
- *    `plugins/dsh-plugin-teamflow` 这个路径（PM 读空或跳过 → "禁止凭记忆写"退化成空话）；
+ *    `plugins/dsh-plugin-teamflow-auf` 这个路径（PM 读空或跳过 → "禁止凭记忆写"退化成空话）；
  *    ② 连我们自己的插件目录里也只有编译产物，**没有源码样本**可读。
  * 但用户在开发 dsh 插件 = 他机器上**一定装着 dsh 宿主与若干 dsh 插件**（就在 profile 的 `node_modules` 里），
  * 那些目录的 `package.json`（`dsh` 块：`bundle.patch` / `client`）与 `cordis.patch.yml` 正是
@@ -231,8 +231,8 @@ export const LOCAL_PLUGIN_SAMPLES_HINT = '$DSH_HOME/profiles/*/node_modules/<任
 
 /** 本仓样本（**次选**：仅当工作区恰好就在本仓 `plugins/` 下时可就近读；用户机器上不存在）。 */
 export const ARTIFACT_REFERENCE_SAMPLES: Record<ArtifactKind, string[]> = {
-  app: [], 'plugin-host': ['plugins/dsh-plugin-teamflow'], 'plugin-client': ['plugins/dsh-plugin-teamflow'],
-  'plugin-full': ['plugins/dsh-plugin-teamflow'], cli: ['plugins/assetd'], lib: ['plugins/assetd'],
+  app: [], 'plugin-host': ['plugins/dsh-plugin-teamflow-auf'], 'plugin-client': ['plugins/dsh-plugin-teamflow-auf'],
+  'plugin-full': ['plugins/dsh-plugin-teamflow-auf'], cli: ['plugins/assetd'], lib: ['plugins/assetd'],
   docs: [], data: [], other: [],
 }
 

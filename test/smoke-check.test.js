@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — host 侧冒烟测试。
+ * dsh-plugin-teamflow-auf — host 侧冒烟测试。
  *
  * 它验证的是「**不依赖模型**」这件事：0a2 / 证据探针都要求模型自己写「我跑了，exit 0」，
  * 而本插件面向任意模型（含本地小模型）—— 弱模型实测三次全写不出。host 侧冒烟把取证

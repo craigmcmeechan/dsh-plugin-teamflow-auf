@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — Prompt 模板（阶段提示词 + 团队模板）。
+ * dsh-plugin-teamflow-auf — Prompt 模板（阶段提示词 + 团队模板）。
  * 依赖：util.ts（clip）、core/domain/state.ts（stateSliceFor / stateBlockInstruction / stateBlockRelPath）。
  *
  * 【产物收口约定】（v0.13，ADR-0008 任务夹制）
@@ -36,6 +36,7 @@ import { stateSliceFor, stateBlockInstruction, stateBlockRelPath, blueprintInstr
 // 只取样本路径给 PM 去读，**不引入任何判定逻辑**：字段名随宿主版本演进，必须读样本核实。
 import { ARTIFACT_REFERENCE_SAMPLES, LOCAL_PLUGIN_SAMPLES_HINT } from '../core/triage.ts'
 import { langDirective, t, type HostLocale } from '../locales.ts'
+import { soulTextOf } from '../souls.ts'
 
 /** 产品层文档根（memory.md 等跨任务资产；任务产物在其中的任务夹内）。 */
 const TF_DOCS = 'docs/teamflow'
@@ -57,6 +58,19 @@ function LOCALE(state: unknown): HostLocale {
   const rcLocale = state as { __runCtx?: { locale?: unknown } } | undefined
   const l = rcLocale && rcLocale.__runCtx ? rcLocale.__runCtx.locale : undefined
   return l === 'en' ? 'en' : 'zh'
+}
+
+/**
+ * 团队 soul 前缀（AUF fork）：所选团队为该阶段声明了 soulKey 时，
+ * 把对应 soul 文本拼在提示词**开头**（host/souls.ts 的精简版身份段）。
+ * 读取通道 = run 上下文 `state.__runCtx.soul[phase]`（pipeline 起跑时注入）。
+ */
+function SOUL(state: unknown, phase: string): string {
+  const rc = state as { __runCtx?: { soul?: unknown } } | undefined
+  const map = rc && rc.__runCtx ? rc.__runCtx.soul : undefined
+  if (!map || typeof map !== 'object') return ''
+  const key = (map as Record<string, unknown>)[phase]
+  return typeof key === 'string' ? soulTextOf(key) : ''
 }
 
 /** 回复正文（非产物文档）的语言名：产物语言指令走 langDirective，回复只取语言名。 */
@@ -434,7 +448,7 @@ export const prdPrompt = (requirement, root, runId, state) => {
       ? `\n[HOST CONTRACT RESEARCH · mandatory section] Triage judged this deliverable as \`${kind}\` targeting a host that is **NOT this project's own host** (\`${host}\`). The hard contracts of this repo's host **do not apply** to it — do NOT carry over its profile entry declaration, bundle patch, client block or \`files\` whitelist. Instead, FIRST research the target host's own plugin/extension loading contract and write the findings into a dedicated section titled exactly "Host contract research" containing, at minimum: (a) which host framework and version this targets; (b) where its plugin/extension loading contract is documented (URL or file path you actually read); (c) the concrete requirements it imposes (entry declaration, packaging, install/load command, any safety or rollback requirement); (d) anything you could NOT verify and how the dev stage should resolve it. **Never invent field names from memory** — cite what you read. This section is a hard gate: a PRD without it fails the stage.`
       : `\n[宿主契约调研 · 必填段] 分诊判定本次交付物形态为 \`${kind}\`，其目标宿主**不是本项目自身的宿主**（\`${host}\`）。本仓宿主的那些硬契约（profile 层入口声明 / bundle patch / client 声明块 / files 白名单）**对它一条都不适用**，不得照搬。正确做法：**先去调研目标宿主自己的插件/扩展加载契约**，把结论写进一个标题恰为「宿主契约调研」的独立段，至少包含：(a) 目标是哪个宿主框架及其版本；(b) 它的插件/扩展加载契约**在哪儿有据可查**（你真读过的 URL 或文件路径）；(c) 它实际要求什么（入口声明 / 打包 / 安装加载命令 / 有无安全与回滚要求）；(d) 你**没能核实**的点，以及 dev 阶段该怎么解决。**禁止凭记忆写字段名**——写明你读过什么。这一段是硬门禁：PRD 缺它 → 阶段失败。`
   })()
-  return `You are a senior Product Manager. The current workspace IS the target project (empty = project not yet created).
+  return `${SOUL(state, 'prd')}You are a senior Product Manager. The current workspace IS the target project (empty = project not yet created).
 ${productCtx(root, LOCALE(state))}${stateSliceFor(state, 'pm')}
 ${ONCE_DISCIPLINE}[REQUIREMENT]
 ${requirement}
@@ -462,7 +476,7 @@ ${ARTIFACT_DELIVERY(RUN(state))}
    List a (b) item only when a reasonable user would plausibly have a preference AND a wrong pick makes the result feel "not mine" even though it still works — do NOT pad with trivia you can safely default (a CSS class name, internal file order). If neither kind applies, still write the section with a single line stating there are no open questions. This section is what lets a human tell whether the PRD is what they actually wanted; the host surfaces it to the user verbatim.`
 }
 
-export const designPrompt = (prd, root, runId, state) => `You are a senior UI/UX designer. The current workspace IS the target project.
+export const designPrompt = (prd, root, runId, state) => `${SOUL(state, 'design')}You are a senior UI/UX designer. The current workspace IS the target project.
 ${productCtx(root, LOCALE(state))}${stateSliceFor(state, 'design')}
 ${ONCE_DISCIPLINE}[PRD (this change & relevant sections — full source lives on disk; read/grep the sections you need, do NOT rely on this truncated head)]
 Path: ${RUN(state)}/PRD.md — the COMPLETE PRD is there (including its 优先级 / 依赖与风险 / 验收总则 tail); this inline clip is only a starting taste, not the whole spec.
@@ -483,7 +497,7 @@ ${CRAFT(state) ? `2b. [Visual quality spec · mandatory when the deliverable has
 4. Write to ${RUN(state)}/DESIGN.md (write once). [Boundary] only under ${TF_DOCS}/.
 5. [State] End with a state block (phase="design"), summary = key design decisions.${stateBlockInstruction(stateBlockRelPath(runId, 'design'))}`
 
-export const scaffoldPrompt = (req, design, root, runId, state) => `You are a senior architect. The workspace is empty or has no project skeleton — plan AND **actually scaffold** the new project.
+export const scaffoldPrompt = (req, design, root, runId, state) => `${SOUL(state, 'scaffold')}You are a senior architect. The workspace is empty or has no project skeleton — plan AND **actually scaffold** the new project.
 ${productCtx(root, LOCALE(state))}${stateSliceFor(state, 'arch')}
 ${ONCE_DISCIPLINE}[REQUIREMENT]
 ${clip(req, 10000)}
@@ -510,7 +524,7 @@ ${AGENTS_TEMPLATE(LOCALE(state))}
 ${MEMORY_TEMPLATE(LOCALE(state))}
 [State] End with a state block (phase="scaffold"), extra = { "techStack": "...", "modules": {"/file": "contract"} }.${stateBlockInstruction(stateBlockRelPath(runId, 'scaffold'))}`
 
-export const techPrompt = (prd, design, scaffold, tasks, root, runId, state) => `You are a senior full-stack engineer. The current workspace IS the target project — produce the technical design on top of the existing project.
+export const techPrompt = (prd, design, scaffold, tasks, root, runId, state) => `${SOUL(state, 'tech')}You are a senior full-stack engineer. The current workspace IS the target project — produce the technical design on top of the existing project.
 ${productCtx(root, LOCALE(state))}${stateSliceFor(state, 'tech')}
 ${ONCE_DISCIPLINE}[PRD (this change & relevant sections — full source lives on disk; read/grep the sections you need, do NOT rely on this truncated head)]
 Path: ${RUN(state)}/PRD.md — the COMPLETE PRD is there (including its 优先级 / 依赖与风险 / 验收总则 tail); this inline clip is only a starting taste, not the whole spec.
@@ -544,7 +558,7 @@ ${ARTIFACT_DELIVERY(RUN(state))}
  * 再输出结构化架构蓝图，供 dev 在既有架构上实现而非重建。
  * 与原生工作流对应：Phase2 全局 READ → Phase3 Design Decision。
  */
-export const architectPrompt = (prd, root, runId, state) => `You are a senior architect. The current workspace IS the target project. Your mission: **first build global architectural awareness of the codebase, then output a structured ${L(state, 'doc.blueprintQ')} (architecture blueprint)** — so downstream dev tasks build ON the existing architecture instead of reconstructing it from a local viewpoint.
+export const architectPrompt = (prd, root, runId, state) => `${SOUL(state, 'tech')}You are a senior architect. The current workspace IS the target project. Your mission: **first build global architectural awareness of the codebase, then output a structured ${L(state, 'doc.blueprintQ')} (architecture blueprint)** — so downstream dev tasks build ON the existing architecture instead of reconstructing it from a local viewpoint.
 ${productCtx(root, LOCALE(state))}${stateSliceFor(state, 'arch')}[PRD/REQUIREMENT (this change & relevant ACs — full source lives on disk; read/grep the sections you need, do NOT rely on this truncated head)]
 Path: ${RUN(state)}/PRD.md — the COMPLETE PRD is there (including its 优先级 / 依赖与风险 / 验收总则 tail); this inline clip is only a starting taste, not the whole spec.
 ${clip(prd, 12000)}
@@ -564,7 +578,7 @@ ${clip(prd, 12000)}
    - If duplication / extract-the-module is found, add the new module to modules with why.
 4. Read-only: do not modify code, and write NO document files — the blueprint JSON in rule 3 is a **machine-channel file** (not a document), and writing it IS required (a missing blueprint degrades dev to whole-requirement mode).${LOCALE(state) === 'en' ? ` ${langDirective('en')} (including every JSON string value).` : ''}${stateBlockInstruction(stateBlockRelPath(runId, 'tech'))}`
 
-export const devPrompt = (task, tech, prd, design, root, runId, state) => `You are a senior full-stack engineer (implementation executor). The current workspace IS the target project — actually implement the following task.
+export const devPrompt = (task, tech, prd, design, root, runId, state) => `${SOUL(state, 'dev')}You are a senior full-stack engineer (implementation executor). The current workspace IS the target project — actually implement the following task.
 ${productCtx(root, LOCALE(state))}${stateSliceFor(state, 'dev')}${TOKEN_HYGIENE(runId)}[CONTEXT PACK]
 [TASK TITLE] ${task.title}
 ${task.files && task.files.length ? `[TASK TARGET FILES (you own these — you may write them)] ${task.files.join(', ')}` : ''}
@@ -640,7 +654,7 @@ export const VISUAL_POLICY = (vision: boolean, locale: HostLocale = 'zh'): strin
 - Known-good technique (a recorded QA round closed 9 regression scripts + 24 probes this way without any browser): stub the DOM/Canvas, dispatch input events the way a browser would, keep REAL timer semantics (never stub rAF/setInterval into a no-op — a neutered clock hides "the loop never updates anything"), then assert the state changed.
 - Visual-judgment items (occlusion, animation feel, layout aesthetics) that cannot be asserted numerically: list them in ${t(locale, 'doc.manualChecklistQ')} (acceptance criterion + method + tool), note ${t(locale, 'doc.envLimitQ')}; do NOT guess.`
 
-export const qaPrompt = (prd, devSummary, root, runId, state, vision) => `You are a senior QA test engineer. The current workspace IS the target project — functionally test this delivery.
+export const qaPrompt = (prd, devSummary, root, runId, state, vision) => `${SOUL(state, 'qa')}You are a senior QA test engineer. The current workspace IS the target project — functionally test this delivery.
 ${productCtx(root, LOCALE(state))}${stateSliceFor(state, 'qa')}${TOKEN_HYGIENE(runId)}[PRD (this change & relevant ACs)]
 ${headTailClip(prd, 5000, 7000)}
 [DEV RESULT SUMMARY]
@@ -692,7 +706,7 @@ ${ARTIFACT_DELIVERY(RUN(state))}
 8. [State] End with a state block (phase="qa"), summary = test conclusion / blocked items, extra = { "verifyScripts": [...] }.${stateBlockInstruction(stateBlockRelPath(runId, 'qa'))}`
 
 /** QA 打回后的开发修复 prompt：确认缺陷是否属实 → 修复 → 复验交接（QA→dev 打回闭环用）。 */
-export const qaFixPrompt = (defects, qa, tech, prd, root, runId, state) => `You are a senior full-stack engineer. The QA report points out several defects — **confirm each one** and fix them, then hand back for QA re-verification.
+export const qaFixPrompt = (defects, qa, tech, prd, root, runId, state) => `${SOUL(state, 'dev')}You are a senior full-stack engineer. The QA report points out several defects — **confirm each one** and fix them, then hand back for QA re-verification.
 ${productCtx(root, LOCALE(state))}${stateSliceFor(state, 'dev')}${TOKEN_HYGIENE(runId)}
 [QA REPORT (defect table in report §3 — full source lives on disk; read/grep the sections you need, do NOT rely on this truncated head)]
 Path: ${RUN(state)}/QA-REPORT.md — the COMPLETE report is there (including earlier rework rounds and red-team findings); this inline clip is only a starting taste, not the whole spec.
@@ -752,7 +766,7 @@ export const acceptancePrompt = (prd, qa, devSummary, root, runId, state, vision
   const naCondition = en
     ? 'the PRD/tech-change/confirm doc already states "requirement does not match reality", or the dev result is explicitly "no changes needed"'
     : 'the PRD/tech-change/confirm doc already states「需求与现状不符」, or the dev result is explicitly「无需改动」'
-  return `You are the product manager (acceptance lead). Do a final acceptance of this delivery against the PRD acceptance criteria.
+  return `${SOUL(state, 'acceptance')}You are the product manager (acceptance lead). Do a final acceptance of this delivery against the PRD acceptance criteria.
 ${productCtx(root, LOCALE(state))}${stateSliceFor(state, 'acceptance')}${TOKEN_HYGIENE(runId)}
 ${KNOWNISSUES(state) ? `[Known-issues acceptance · read-only · host-overridden] This run stopped at the QA rework limit: P0–P2 defect(s) are still open and the requirement is already marked needs-human. Produce ACCEPTANCE.md ANYWAY (the human needs the delivery-level view, and this is exactly the artifact the task folder would otherwise be missing):
    - a per-criterion check table with evidence (what passed / what is unverified and why);
@@ -796,6 +810,43 @@ function CRAFT(state: unknown): boolean {
   const rc = state as { __runCtx?: { craft?: unknown } } | undefined
   const v = rc && rc.__runCtx ? rc.__runCtx.craft : undefined
   return v !== false
+}
+
+/**
+ * 终审复核（`f`）阶段 prompt——AUF fork 的追加阶段（acceptance 之后、收口提交之前）。
+ * 独立治理视角（区别于 acceptance 的产品视角）：把交付当**外人的改动**审。
+ * 契约同 acceptance 单轨制：FINAL.md 末行结论行是唯一事实来源，host 只认它。
+ */
+export const finalPrompt = (prd, qa, devSummary, root, runId, state) => {
+  const en = LOCALE(state) === 'en'
+  const verdictReply = en
+    ? 'Final verdict: ✅ Pass / ❌ Fail'
+    : '终审结论：✅ 通过 ／ ❌ 不通过'
+  const lastLine = en
+    ? '**The verdict line MUST be the LAST line of the file, verbatim one of: Final verdict: ✅ Pass / Final verdict: ❌ Fail**'
+    : '**The verdict line MUST be the LAST line of the file, verbatim one of: 终审结论：✅ 通过 / 终审结论：❌ 不通过**'
+  const markPass = en ? '✅ Pass' : '✅ 通过'
+  const markFail = en ? '❌ Fail' : '❌ 不通过'
+  return `${SOUL(state, 'f')}You are the FINAL REVIEW GATE of this delivery — governance perspective, independent of the acceptance stage. Review the delivery as if it were a stranger's change to the Application UI Framework repository (read docs/agents/system-prompts/07-documentation.md and 08-security-reviewer.md as your checklists).
+${productCtx(root, LOCALE(state))}${stateSliceFor(state, 'final')}${TOKEN_HYGIENE(runId)}
+[PRD (acceptance criteria and scope)]
+${headTailClip(prd, 2000, 4000)}
+[QA TEST REPORT]
+${clip(qa, 6000)}
+[DEV RESULT SUMMARY]
+${clip(devSummary, 4000)}
+[REQUIREMENTS]
+1. [Change-class check · mandatory] Classify the delivered change L0–L5 against docs/engineering/06-change-management.md §2 by inspecting the ACTUAL diff (git status/diff of the changed files). A change whose real surface is larger than its claimed class is a FAIL — report the observed class, the claimed class (from PRD/TECHNICAL), and the evidence.
+2. [Boundary check · mandatory] Against docs/architecture/02-principles-and-boundaries.md §4: no component-to-component imports, no deep cross-package imports, no host globals outside adapters, contracts versioned. Violations are FAIL — cite the file and line.
+3. [Documentation check · mandatory] Every change to a documented contract has a changelog row (docs/changelog.md, newest revision block first); public API changes carry TSDoc with a stability label (docs/engineering/05-documentation-standards.md §3); no accepted ADR edited (docs/adr/README.md §2). Violations are FAIL.
+4. [Security check · mandatory] Against docs/architecture/16-security-model.md: no eval/new Function/callback strings/dynamic imports from data; no raw HTML from data; no secrets in committed files; authorisation is enforced at the command boundary, never delegated to UI visibility. Violations are FAIL.
+5. [Framework gates · HOST-ENFORCED evidence] Independently run the repository's root gates: pnpm check, pnpm build, pnpm boundaries. Record each command and its exit code in FINAL.md. A gate that cannot run (missing dependency, no network, no display) is recorded as SKIPPED with the reason — never reported as passed, and a SKIPPED mandatory gate with no reason is a FAIL. If the repository has no package.json yet (documentation-only stage), state that explicitly and fall back to the verification the docs describe (link audit, status scan).
+6. [Verdict] ${markPass} only when every check passes or is honestly recorded as SKIPPED with reason. Any FAIL → ${markFail} with the itemized findings. Never soften a FAIL to a pass because the delivery "looks complete".
+7. [Final report · HOST-ENFORCED] Write the complete report to ${RUN(state)}/FINAL.md (write once) — **this file IS the deliverable**: per-check table with evidence (commands + exit codes), findings with file:line citations, and the verdict line. ${lastLine} — the host parses ONLY this line; missing it = contract violation → the run stops for human review; missing file = hard failure (needs-human, pipeline stops). [Boundary] write only under ${TF_DOCS}/; never modify AGENTS.md beyond the <!-- teamflow --> managed zone.
+8. [Reply = brief summary only · HOST-ENFORCED] ≤10 lines, ${replyLang(state)}: the verdict line — verbatim: ${verdictReply} + the report path docs/teamflow/.../FINAL.md. Do NOT repeat the report body.
+9. ${langDirective(LOCALE(state))}.
+${ARTIFACT_DELIVERY(RUN(state))}
+10. [State] End with a state block (phase="f"), summary = final verdict, verdict = "pass/fail".${stateBlockInstruction(stateBlockRelPath(runId, 'f'))}`
 }
 
 /** 需求分诊模型 prompt（模型驱动 triage；供 core/triage.runTriage 使用）。 */
@@ -844,7 +895,7 @@ ${langNote}
 }
 
 /** tech 档 PRD：技术变更单（无功能 AC，重范围/目标/改动面/回归）。 */
-export const techChangePrompt = (requirement, root, runId, state) => `You are the senior tech lead. The current workspace IS the target project. This is a **tech-driven rework** requirement (refactor/optimize/upgrade/architecture/dependencies/tech debt) — the product doesn't need a full feature PRD, but needs a ${L(state, 'doc.techChangeB')} (tech change sheet) as the contract for dev/QA/acceptance and memory write-back.
+export const techChangePrompt = (requirement, root, runId, state) => `${SOUL(state, 'prd')}You are the senior tech lead. The current workspace IS the target project. This is a **tech-driven rework** requirement (refactor/optimize/upgrade/architecture/dependencies/tech debt) — the product doesn't need a full feature PRD, but needs a ${L(state, 'doc.techChangeB')} (tech change sheet) as the contract for dev/QA/acceptance and memory write-back.
 ${productCtx(root, LOCALE(state))}${stateSliceFor(state, 'tech')}
 ${ONCE_DISCIPLINE}[RAW REQUIREMENT / REWORK GOAL]
 ${requirement}
@@ -856,7 +907,7 @@ ${requirement}
 5. [State] End with a state block (phase="tech"), extra = { "verifyScripts": [...], "scopedFiles": [...] }.${stateBlockInstruction(stateBlockRelPath(runId, 'prd'))}`
 
 /** patch 档 PRD：单点修复快速确认（不产 PRD 文档）。 */
-export const patchConfirmPrompt = (requirement, root, runId, state) => `You are a senior engineer. The current workspace IS the target project. This is a **hotfix / single-point fix** requirement — no full PRD, just a short confirmation (≤40 lines).
+export const patchConfirmPrompt = (requirement, root, runId, state) => `${SOUL(state, 'prd')}You are a senior engineer. The current workspace IS the target project. This is a **hotfix / single-point fix** requirement — no full PRD, just a short confirmation (≤40 lines).
 ${productCtx(root, LOCALE(state))}${stateSliceFor(state, 'dev')}
 ${ONCE_DISCIPLINE}[RAW REQUIREMENT]
 ${requirement}

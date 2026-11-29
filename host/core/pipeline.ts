@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — 流水线编排中枢（阶段执行 / 入口 / 取消 / 断点续跑）。
+ * dsh-plugin-teamflow-auf core — 流水线编排中枢（阶段执行 / 入口 / 取消 / 断点续跑）。
  * 依赖：context/backlog/metering/runner/report + prompts + util/constants/types + store。
  * 【档位阶段集】按 mode（full/medium/lite/tech/patch）经 STAGE_POLICY（constants.ts）
  * 展开实际执行阶段集（resolveStages），再与团队阶段取交集——见 ADR-0004。
@@ -10,6 +10,7 @@ import { withRetry, resolveChildRoute } from './agent/runner.ts'
 import { runDevPhase, buildDevTaskDefs } from './stages/dev.ts'
 import { runQaPhase } from './stages/qa.ts'
 import { runAcceptancePhase } from './stages/acceptance.ts'
+import { runFinalPhase } from './stages/final.ts'
 /** DevTaskDef 已迁出到 dev.ts（依赖方向必须 pipeline → dev 单向）；再导出保持既有对外 surface。 */
 export type { DevTaskDef } from './stages/dev.ts'
 import { deliverCompletion } from './report.ts'
@@ -23,6 +24,7 @@ import type { JournalRecord } from '../../store.ts'
 import type { Journal, PipelineOptions, ResumeContext, PipelineMode } from '../types.ts'
 import { normalizeMode, runTriage, normalizeIntent, normalizeArtifact, qualifyBlockers, guardrailUpgrade, MODE_RANK, contractsForDeliverable, normalizeHost, forceHost, PLUGIN_ARTIFACTS, triageRecordOf, type TriageVerdict } from './triage.ts'
 import { loadTeams, findTeam, getActiveStages, teamNameOf } from './domain/teams.ts'
+import { soulTextOf } from '../souls.ts'
 import { loadState, saveState, extractStateBlock, mergeStateBlock, noteRun, stripStateBlock, readStateBlockFile, stateBlockRelPath, blueprintRelPath, saveBlueprintArchive } from './domain/state.ts'
 import { isDangerousVcsRoot, dirTooLargeForBaseline } from '../util.ts'
 import { homedir } from 'node:os'
@@ -308,9 +310,21 @@ export function interruptedPhaseOf(journal) {
   // ⚠️ 只用 `resolveStages` 重建，不引团队阶段列表：团队裁剪后的集合无从恢复，而差集只会让
   // 断点**更靠前**（多跑一个阶段），不会更靠后（漏跑）——方向是安全的。
   const opts = journal.options || {}
+  // AUF fork：f 是团队门控阶段——断点重建阶段集时必须按 journal 里记录的团队补上门控条件，
+  // 否则「验收通过、f 未跑即中断」的 run 会被误判为无断点（拒绝续跑）。
+  let teamGated = false
+  try {
+    const jOpts = opts as { teamId?: unknown }
+    if (typeof jOpts.teamId === 'string' && jOpts.teamId) {
+      const teams = loadTeams((journal as { workspace?: string | null }).workspace || 'default')
+      const team = findTeam(teams, jOpts.teamId)
+      if (team) teamGated = getActiveStages(team, { needDesign: (opts as { needDesign?: boolean }).needDesign === true, needScaffold: (opts as { needScaffold?: boolean }).needScaffold === true }).some((s) => s.key === 'f')
+    }
+  } catch (e) { /* 团队读不到 → 按无 f 处理（保守回退） */ }
   const stageSet = resolveStages(normalizeMode(opts.mode) || 'full', {
     needDesign: opts.needDesign === true,
     needScaffold: opts.needScaffold === true,
+    teamGated,
   })
   for (const phase of PHASE_ORDER) {
     const phaseStages = (journal.stages || []).filter((s) => phaseKeyOf(s.phase) === phase)
@@ -548,21 +562,26 @@ export async function executePipeline(
       ? Math.min(options.maxConcurrency, DEV_MAX_CONCURRENCY)
       : DEV_DEFAULT_CONCURRENCY
   const timeline: Record<string, unknown> = {}
-  // 档位→阶段集（ADR-0004 差异执行的单一事实来源）：先按 mode + needDesign/needScaffold 展开，
-  // 再与团队阶段列表取交集（团队可进一步裁剪）。取代散落的 if/else 阶段门控。
-  const stageSet = resolveStages(options.mode, { needDesign: options.needDesign, needScaffold: options.needScaffold })
-  // 团队配置：加载团队的阶段列表，确定哪些阶段跳过（optional + 未启用）
+  // 团队配置：加载团队的阶段列表（soul 注入与 f 阶段门控共用），在 stageSet 之前解析
   let activeStageKeys: Set<string> | null = null
+  let teamStages: Array<{ key: string; soulKey?: string }> | null = null
   if (options.teamId) {
     const teams = loadTeams(journal.workspace || 'default')
     const team = findTeam(teams, options.teamId)
     if (team) {
       const active = getActiveStages(team, { needDesign: options.needDesign, needScaffold: options.needScaffold })
       activeStageKeys = new Set(active.map((s) => s.key))
+      teamStages = active.map((s) => ({ key: s.key, soulKey: s.soulKey }))
       // 团队名与阶段名都按 run 语言取：阶段名走 phaseLabel（teams.json 的 label 是中文数据，只作 zh 源）
       journal.logs.push({ t: Date.now(), level: 'info', message: t(locale, 'log.team', { name: teamNameOf(locale, team), list: active.map((s) => phaseLabel(locale, s.key)).join(' → ') }) })
     }
   }
+  // f 是**团队门控阶段**（仅当所选团队声明了 f 才执行；未选团队 = 无门控上下文 → 不执行）。
+  // 档位层面 f 恒为必需（STAGE_POLICY 每档末尾），此处补上团队门控条件。
+  const teamF = teamStages ? teamStages.some((s) => s.key === 'f') : false
+  // 档位→阶段集（ADR-0004 差异执行的单一事实来源）：先按 mode + needDesign/needScaffold 展开，
+  // 再与团队阶段列表取交集（团队可进一步裁剪）。f 经团队门控条件注入。
+  const stageSet = resolveStages(options.mode, { needDesign: options.needDesign, needScaffold: options.needScaffold, teamGated: teamF })
   journal.logs.push({ t: Date.now(), level: 'info', message: t(locale, 'log.stageSet', { mode: options.mode || 'full', list: stageSet.join(' → ') || t(locale, 'log.stageSetEmpty') }) })
   const enabled = (key: string) => stageSet.indexOf(key as any) !== -1 && (!activeStageKeys || activeStageKeys.has(key))
   // 断点续跑：跳过 resume.phase 之前的阶段
@@ -717,6 +736,15 @@ export async function executePipeline(
     let state = loadState(journal.workspace || 'default')
     state.__runCtx = { ...(state.__runCtx || {}) }
     if (journal.runDocs) state.__runCtx.runDocs = journal.runDocs
+    // 团队 soul 注入（AUF fork）：所选团队的阶段 soul 文本经 run 上下文下发，
+    // 各阶段 prompt 工厂经 SOUL(state, phase) 读取并拼到提示词开头（不改变任何工厂签名）
+    if (teamStages && teamStages.length) {
+      const soulMap: Record<string, string> = {}
+      for (const s of teamStages) {
+        if (s.soulKey) soulMap[s.key] = s.soulKey
+      }
+      state.__runCtx.soul = soulMap
+    }
     // 注入块语言（AC-3⑤）：快照经既有 __runCtx 通道下发（不改任何 prompt 工厂签名）
     state.__runCtx.locale = locale
     // craft 引导通道（2026-09-30）：缺省＝开，显式 options.craft === false 才关 —— 与 locale 同通道下发
@@ -1308,6 +1336,9 @@ export async function executePipeline(
     ctx.qaBlocked = qaStage.qaBlocked
     // 调用点必须留在**大 try 之内**（原代码就在 try 里，异常要落到下面的 catch 做终态归一）
     await runAcceptancePhase(ctx)
+    // 终审复核（AUF 团队门控的追加阶段）：验收通过后再过一轮独立治理复审；
+    // 失败抛错走 catch → failed（收口提交被门禁拦截，见 finally）
+    if (enabled('f')) await runFinalPhase(ctx)
   } catch (e) {
     if (journal.cancelled) {
       journal.status = 'cancelled'
@@ -1348,7 +1379,8 @@ export async function executePipeline(
       journal.logs.push({ t: Date.now(), level: 'warn', message: t(locale, 'log.noVcsByChoice') })
     } else if (journal.workspacePath && dangerousWs) {
       journal.logs.push({ t: Date.now(), level: 'warn', message: t(locale, 'log.noVcsDangerous', { path: journal.workspacePath }) })
-    } else if (journal.workspacePath && journal.status === 'completed' && !journal.humanIntervention) {
+    } else if (journal.workspacePath && journal.status === 'completed' && !journal.humanIntervention
+      && (stageSet.indexOf('f' as any) === -1 || (journal.stages || []).some((s) => phaseKeyOf(s.phase) === 'f' && s.status === 'done'))) {
       try {
         const reqHead = String(journal.requirement || '').replace(/\s+/g, ' ').trim().slice(0, 80)
         ensureLogGitignore(journal.workspacePath, journal, locale) // 自有日志先写进 .gitignore（幂等）

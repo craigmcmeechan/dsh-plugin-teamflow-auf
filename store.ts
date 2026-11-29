@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 持久化层（纯 node:fs，无 cordis 依赖，可独立测试）。
+ * dsh-plugin-teamflow-auf — 持久化层（纯 node:fs，无 cordis 依赖，可独立测试）。
  *
  * 职责：
  * - $DSH_HOME/teamflow 目录布局（backlog 产品目录 + runs 运行日志目录）

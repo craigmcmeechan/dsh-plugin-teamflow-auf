@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — PRD 版本 / 确认单「批准失效」判据（纯函数行为断言）。
+ * dsh-plugin-teamflow-auf — PRD 版本 / 确认单「批准失效」判据（纯函数行为断言）。
  *
  * 背景（2026-10-17，issue #11 实锤 `tf-mv5xkem-imgt7v`）：用户在确认单暂停期间用
  * `teamflow_resume` + `supplement` 改了需求 ⇒ PRD 被重跑（redo），但**第二张确认单没来**，

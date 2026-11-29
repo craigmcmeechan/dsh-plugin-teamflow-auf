@@ -11,7 +11,7 @@
 import { defineConfig } from 'tsdown'
 
 export default defineConfig({
-  name: 'dsh-plugin-teamflow/host',
+  name: 'dsh-plugin-teamflow-auf/host',
   entry: {
     host: 'host/index.ts',
     store: 'store.ts',

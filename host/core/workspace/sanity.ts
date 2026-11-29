@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — M0 状态核对（sanity check）。
+ * dsh-plugin-teamflow-auf core — M0 状态核对（sanity check）。
  *
  * 目的（三情况协议）：
  * - 情况一（全新会话）：0 认知 → 核对确认"从零开始"。

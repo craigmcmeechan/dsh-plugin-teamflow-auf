@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 常量与阶段映射（稳定底座，无依赖；被 util/core 引用）。
+ * dsh-plugin-teamflow-auf — 常量与阶段映射（稳定底座，无依赖；被 util/core 引用）。
  */
 
 /** 单阶段连续失败重试上限。 */
@@ -44,7 +44,7 @@ export const DEV_DEFAULT_CONCURRENCY = 3
  */
 export const RUNS_MEMORY_KEEP = 100
 /** 任务夹产物展示顺序（ADR-0008）：工作台只列其中**真实存在**的文件，按此顺序出「一键右侧栏预览」按钮。 */
-export const TEAMFLOW_ARTIFACT_ORDER = ['PRD.md', 'DESIGN.md', 'TECHNICAL.md', 'QA-REPORT.md', 'ACCEPTANCE.md', 'meta.json']
+export const TEAMFLOW_ARTIFACT_ORDER = ['PRD.md', 'DESIGN.md', 'TECHNICAL.md', 'QA-REPORT.md', 'ACCEPTANCE.md', 'FINAL.md', 'meta.json']
 
 /**
  * TeamFlow 自有日志：**工作区内暂存目录**（B 方案 2026-09-15）。
@@ -133,7 +133,7 @@ export const REFUSAL_PATTERN = /(无法完成|不能完成|无法继续|抱歉|�
  */
 export const DELIVERY_EVIDENCE_PATTERN = /\[Verification evidence\]/i
 /** 各阶段最小产出长度（防"假完成"：空话/一句话冒充交付）。 */
-export const STAGE_MIN_LENGTH = { prd: 400, design: 250, scaffold: 250, arch: 250, tech: 350, dev: 60, qa: 250, acceptance: 150 }
+export const STAGE_MIN_LENGTH = { prd: 400, design: 250, scaffold: 250, arch: 250, tech: 350, dev: 60, qa: 250, acceptance: 150, f: 200 }
 /** backlog 状态机（需求/任务/缺陷）。 */
 export const STATUS = {
   req: ['created', 'in-progress', 'pending-acceptance', 'accepted', 'needs-human', 'closed'],
@@ -144,11 +144,11 @@ export const STATUS = {
  * 流水线阶段（2026-09-06 英文化改造）：内部一律英文键（journal.stage.phase / 代码判断 / 状态机）。
  * 中文阶段名只作为展示 label（client UI 映射，未来 i18n 与 dsh 中英对齐）。
  */
-export const PHASE_ORDER = ['prd', 'design', 'scaffold', 'tech', 'dev', 'qa', 'acceptance']
+export const PHASE_ORDER = ['prd', 'design', 'scaffold', 'tech', 'dev', 'qa', 'acceptance', 'f']
 /** 英文键 → 中文展示名（仅 UI/label/日志文案使用，不得用于代码判断）。 */
-export const PHASE_KEY_OF: Record<StageKey, string> = { prd: 'PRD 产品需求', design: 'UI/UX 设计', scaffold: '架构规划', tech: '技术方案', dev: '开发', qa: 'QA 测试', acceptance: '产品验收' }
+export const PHASE_KEY_OF: Record<StageKey, string> = { prd: 'PRD 产品需求', design: 'UI/UX 设计', scaffold: '架构规划', tech: '技术方案', dev: '开发', qa: 'QA 测试', acceptance: '产品验收', f: '终审复核' }
 /** 中文阶段名 → 英文键（存量 journal/backlog 兼容映射；迁移脚本执行后仅防御性保留）。 */
-export const PHASE_KEY_BY_NAME: Record<string, StageKey> = { 'PRD 产品需求': 'prd', 'UI/UX 设计': 'design', '架构规划': 'scaffold', '技术方案': 'tech', '开发': 'dev', 'QA 测试': 'qa', '产品验收': 'acceptance' }
+export const PHASE_KEY_BY_NAME: Record<string, StageKey> = { 'PRD 产品需求': 'prd', 'UI/UX 设计': 'design', '架构规划': 'scaffold', '技术方案': 'tech', '开发': 'dev', 'QA 测试': 'qa', '产品验收': 'acceptance', '终审复核': 'f' }
 /** phase 归一：中文（存量）或英文（新数据）输入 → 英文键；未知回退原值小写化。 */
 export function phaseKeyOf(phase: unknown): string {
   const p = String(phase || '')
@@ -161,7 +161,7 @@ export function phaseKeyOf(phase: unknown): string {
  * 角色键单一事实来源（byRole token 分段 / stateSliceFor 切片 / noteTaskAssign 写入共用）。
  * 对应 PHASE_ORDER 各阶段；'design'/'arch' 为条件阶段（needDesign/needScaffold），无对应阶段则不累计。
  */
-export const ROLE_KEYS = ['pm', 'design', 'arch', 'tech', 'dev', 'qa', 'acceptance'] as const
+export const ROLE_KEYS = ['pm', 'design', 'arch', 'tech', 'dev', 'qa', 'acceptance', 'final'] as const
 export type RoleKey = (typeof ROLE_KEYS)[number]
 /** 阶段英文键 → 角色键（任务卡 byRole 累计用；未知阶段归 'other'）。 */
 export const PHASE_ROLE: Record<string, RoleKey> = {
@@ -172,6 +172,7 @@ export const PHASE_ROLE: Record<string, RoleKey> = {
   dev: 'dev',
   qa: 'qa',
   acceptance: 'acceptance',
+  f: 'final',
 }
 
 /**
@@ -184,11 +185,13 @@ export const PHASE_ROLE: Record<string, RoleKey> = {
  * - patch：无独立 QA（单点修复，开发自测兜底）；显式 needDesign/needScaffold 仍有效。
  * - full 的 PM 前置评估、medium 强制设计为后续待办（见 AGENTS §6），非本表范围。
  */
-export type StageKey = 'prd' | 'design' | 'scaffold' | 'tech' | 'dev' | 'qa' | 'acceptance'
+export type StageKey = 'prd' | 'design' | 'scaffold' | 'tech' | 'dev' | 'qa' | 'acceptance' | 'f'
 export type StageMode = 'full' | 'medium' | 'lite' | 'tech' | 'patch'
 export interface StagePolicyOpts {
   needDesign?: boolean
   needScaffold?: boolean
+  /** 团队门控阶段（见 StagePolicyOpts 接口下方注释）：仅当所选团队声明该阶段时才执行。 */
+  teamGated?: boolean
 }
 export interface StageRule {
   key: StageKey
@@ -204,6 +207,8 @@ export const STAGE_POLICY: Record<StageMode, StageRule[]> = {
     { key: 'dev' },
     { key: 'qa' },
     { key: 'acceptance' },
+    // f 恒为必需（任何档位都不得跳过终审复核），且受团队门控（见 enabled()）
+    { key: 'f', when: (o) => !!o.teamGated },
   ],
   medium: [
     { key: 'prd' },
@@ -213,6 +218,8 @@ export const STAGE_POLICY: Record<StageMode, StageRule[]> = {
     { key: 'dev' },
     { key: 'qa' },
     { key: 'acceptance' },
+    // f 恒为必需（任何档位都不得跳过终审复核），且受团队门控（见 enabled()）
+    { key: 'f', when: (o) => !!o.teamGated },
   ],
   lite: [
     { key: 'prd' },
@@ -222,6 +229,8 @@ export const STAGE_POLICY: Record<StageMode, StageRule[]> = {
     { key: 'dev' },
     { key: 'qa' },
     { key: 'acceptance' },
+    // f 恒为必需（任何档位都不得跳过终审复核），且受团队门控（见 enabled()）
+    { key: 'f', when: (o) => !!o.teamGated },
   ],
   tech: [
     { key: 'prd' },
@@ -231,12 +240,16 @@ export const STAGE_POLICY: Record<StageMode, StageRule[]> = {
     { key: 'dev' },
     { key: 'qa' },
     { key: 'acceptance' },
+    // f 恒为必需（任何档位都不得跳过终审复核），且受团队门控（见 enabled()）
+    { key: 'f', when: (o) => !!o.teamGated },
   ],
   patch: [
     { key: 'prd' },
     { key: 'design', when: (o) => !!o.needDesign },
     { key: 'scaffold', when: (o) => !!o.needScaffold },
     { key: 'dev' },
+    // f 恒为必需（任何档位都不得跳过终审复核），且受团队门控（见 enabled()）
+    { key: 'f', when: (o) => !!o.teamGated },
   ],
 }
 
@@ -247,7 +260,7 @@ export function resolveStages(mode: StageMode | string | null | undefined, opts:
 }
 
 /** 本插件在 registry 上的包名（版本探测的查询对象；也是「升级命令」里那个 spec 的名字）。 */
-export const PLUGIN_PACKAGE_NAME = 'dsh-plugin-teamflow'
+export const PLUGIN_PACKAGE_NAME = 'dsh-plugin-teamflow-auf'
 
 /** 版本探测缓存有效期（24h，ADR-0012 已定档：两处各按需触发 + 缓存，不做后台定时）。
  *  取 24h 的理由：本插件的发版粒度是「天」，比这更短只会白跑网络；更长则用户可能整整一天

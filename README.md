@@ -1,6 +1,6 @@
-# dsh-plugin-teamflow
+# TeamFlow AUF
 
-[![npm version](https://img.shields.io/npm/v/dsh-plugin-teamflow)](https://www.npmjs.com/package/dsh-plugin-teamflow) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) — 本地安装（`file:`），不发布 npm
 
 中文 | [English](./README.en.md)
 
@@ -86,7 +86,7 @@ web profile 宿主组合
 ## 目录结构
 
 ```
-dsh-plugin-teamflow/
+dsh-plugin-teamflow-auf/
   package.json          # dsh.bundle.patch + dsh.client 声明；exports 指向 lib/ 构建产物
   cordis.patch.yml      # 插件挂载 patch（insert 块，entry 用包根）
   tsdown*.config.ts     # 构建：client → lib/client.js；host/store/descriptors → lib/*.mjs
@@ -152,13 +152,13 @@ dsh-plugin-teamflow/
 
 可能受益：0.2.0 的 Windows ACL 修复（可重测「E: 盘 fresh 目录 grantWrite 必败 Win32 5」）；`user-questions` 的定时等待与迟到回复（澄清闸门需复验调用契约）。
 
-升级 dsh 后若行为异常，先核对两处：① 注入的 session 事件必须用 producer-owned 的 `source.kind='plugin:dsh-plugin-teamflow'`（v3 的 `plugin` wrapper 已退役）；② 计量读宿主投影 key（`tokenUsage` / `sessionStats`），宿主改 key 时需同步 `host/core/metering.ts`。**历次兼容核对的逐项证据见 `CHANGELOG.md`**（v0.1.6 / v0.1.7 / 0.2.0 三次审计）与 `docs/TODO.md`。
+升级 dsh 后若行为异常，先核对两处：① 注入的 session 事件必须用 producer-owned 的 `source.kind='plugin:dsh-plugin-teamflow-auf'`（v3 的 `plugin` wrapper 已退役）；② 计量读宿主投影 key（`tokenUsage` / `sessionStats`），宿主改 key 时需同步 `host/core/metering.ts`。**历次兼容核对的逐项证据见 `CHANGELOG.md`**（v0.1.6 / v0.1.7 / 0.2.0 三次审计）与 `docs/TODO.md`。
 
 
 ## 安装（对使用者）
 
 **推荐在应用内的「插件」页安装** —— web 与桌面版是**同一个页面**：左侧边栏「插件」→ 右上「**添加插件**」
-（或「更多 → 安装第三方插件」）→ 输入 **npm 包名**（`dsh-plugin-teamflow`）、**GitHub 仓库地址**或**本地目录路径**。
+（或「更多 → 安装第三方插件」）→ 输入 **npm 包名**（`dsh-plugin-teamflow-auf`）、**GitHub 仓库地址**或**本地目录路径**。
 
 > ⚠️ **两端各装一次**：桌面版（dsh 0.2.0 起）用独立的 `desktop` profile（`~/.dsh/profiles/desktop`），
 > 与 `web` 各自一份 node_modules —— 只装在一端，另一端**看不到本插件**（不是插件坏了）。
@@ -168,10 +168,10 @@ dsh-plugin-teamflow/
 
 ```bash
 # 从 npm 安装 —— 装到 web profile
-dsh plugin --profile web add dsh-plugin-teamflow
+dsh plugin --profile web add dsh-plugin-teamflow-auf
 
 # 本地源码目录（开发时）
-dsh plugin --profile web add file:./plugins/dsh-plugin-teamflow
+dsh plugin --profile web add file:./plugins/dsh-plugin-teamflow-auf
 ```
 
 安装后**重启** `dsh --profile web`（桌面版则重启桌面应用），宿主行 `teamflow-host` 生效：
@@ -202,7 +202,7 @@ dsh plugin --profile web add file:./plugins/dsh-plugin-teamflow
 
 ```bash
 # web profile
-dsh plugin --profile web add dsh-plugin-teamflow@latest
+dsh plugin --profile web add dsh-plugin-teamflow-auf@latest
 
 # 桌面版请在应用内「插件」页操作（CLI 拒绝 --profile desktop）
 ```
@@ -221,7 +221,7 @@ dsh plugin --profile web add dsh-plugin-teamflow@latest
 ## 卸载（对使用者）
 
 ```bash
-dsh plugin --profile web remove dsh-plugin-teamflow
+dsh plugin --profile web remove dsh-plugin-teamflow-auf
 ```
 
 重启 `dsh --profile web` 后插件完全移除（模型侧 `teamflow_*` 工具与「🏭 团队工作台」tab 消失）。

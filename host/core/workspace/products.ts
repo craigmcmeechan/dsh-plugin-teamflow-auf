@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — 产品线（product line）装配。
+ * dsh-plugin-teamflow-auf core — 产品线（product line）装配。
  *
  * 全局面板（侧边栏图标 + root `main` 面板）没有会话上下文：宿主据产品线 key
  * （`$DSH_HOME/teamflow/<key>/`）装配「产品线清单 / 产品线视图 / run 摘要」，

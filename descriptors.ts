@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — Remote 描述符（纯数据，host 与 client 共用）。
+ * dsh-plugin-teamflow-auf — Remote 描述符（纯数据，host 与 client 共用）。
  *
  * host 侧：通过 ctx.typert.register() 注册为 strict 本地调用定义（免 @Remote 装饰器）；
  * client 侧：通过 ctx.remote.$mount() 生成 `ctx.remote.teamflow.<method>` 调用面。
@@ -27,7 +27,7 @@ const JSON_SCHEMA: { parse(value: unknown): unknown } = { parse: (value) => valu
 /** 统一 strict codec（本插件所有参数/结果均为自由 JSON）。 */
 const strict = {
   mode: 'strict' as const,
-  typeSymbol: 'dsh-plugin-teamflow/types#Json',
+  typeSymbol: 'dsh-plugin-teamflow-auf/types#Json',
   schema: JSON_SCHEMA,
   /** 首次跨边界使用时物化 schema（宿主按需调用，只调一次并缓存）。 */
   create: () => JSON_SCHEMA,
@@ -45,7 +45,7 @@ interface InvocationParameter {
 
 export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.freeze([
   {
-    id: 'dsh-plugin-teamflow#teamflow/ping',
+    id: 'dsh-plugin-teamflow-auf#teamflow/ping',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'ping',
@@ -54,7 +54,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/setLocale',
+    id: 'dsh-plugin-teamflow-auf#teamflow/setLocale',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'setLocale',
@@ -63,7 +63,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/list',
+    id: 'dsh-plugin-teamflow-auf#teamflow/list',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'list',
@@ -72,7 +72,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/snapshot',
+    id: 'dsh-plugin-teamflow-auf#teamflow/snapshot',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'snapshot',
@@ -81,7 +81,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/start',
+    id: 'dsh-plugin-teamflow-auf#teamflow/start',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'start',
@@ -90,7 +90,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/cancel',
+    id: 'dsh-plugin-teamflow-auf#teamflow/cancel',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'cancel',
@@ -99,7 +99,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/backlog',
+    id: 'dsh-plugin-teamflow-auf#teamflow/backlog',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'backlog',
@@ -108,7 +108,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/backlogUpdate',
+    id: 'dsh-plugin-teamflow-auf#teamflow/backlogUpdate',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'backlogUpdate',
@@ -117,7 +117,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/assign',
+    id: 'dsh-plugin-teamflow-auf#teamflow/assign',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'assign',
@@ -126,7 +126,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/pause',
+    id: 'dsh-plugin-teamflow-auf#teamflow/pause',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'pause',
@@ -135,7 +135,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/resumeSession',
+    id: 'dsh-plugin-teamflow-auf#teamflow/resumeSession',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'resumeSession',
@@ -144,7 +144,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/listTeams',
+    id: 'dsh-plugin-teamflow-auf#teamflow/listTeams',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'listTeams',
@@ -153,7 +153,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/selectTeam',
+    id: 'dsh-plugin-teamflow-auf#teamflow/selectTeam',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'selectTeam',
@@ -162,7 +162,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/getActiveTeam',
+    id: 'dsh-plugin-teamflow-auf#teamflow/getActiveTeam',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'getActiveTeam',
@@ -171,7 +171,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/clearTeam',
+    id: 'dsh-plugin-teamflow-auf#teamflow/clearTeam',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'clearTeam',
@@ -180,7 +180,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/resume',
+    id: 'dsh-plugin-teamflow-auf#teamflow/resume',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'resume',
@@ -189,7 +189,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/stageDetail',
+    id: 'dsh-plugin-teamflow-auf#teamflow/stageDetail',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'stageDetail',
@@ -198,7 +198,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/itemDetail',
+    id: 'dsh-plugin-teamflow-auf#teamflow/itemDetail',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'itemDetail',
@@ -208,7 +208,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
   },
   /* ── 全局面板：按产品线 key 寻址（root scope 无会话上下文的入口） ── */
   {
-    id: 'dsh-plugin-teamflow#teamflow/products',
+    id: 'dsh-plugin-teamflow-auf#teamflow/products',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'products',
@@ -217,7 +217,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/productView',
+    id: 'dsh-plugin-teamflow-auf#teamflow/productView',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'productView',
@@ -226,7 +226,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/productRunDetail',
+    id: 'dsh-plugin-teamflow-auf#teamflow/productRunDetail',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'productRunDetail',
@@ -235,7 +235,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/productStageDetail',
+    id: 'dsh-plugin-teamflow-auf#teamflow/productStageDetail',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'productStageDetail',
@@ -244,7 +244,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/productItemDetail',
+    id: 'dsh-plugin-teamflow-auf#teamflow/productItemDetail',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'productItemDetail',
@@ -254,7 +254,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
   },
   /* ── 版本探测（ADR-0012）：工作台提示条按需调用 ── */
   {
-    id: 'dsh-plugin-teamflow#teamflow/updateStatus',
+    id: 'dsh-plugin-teamflow-auf#teamflow/updateStatus',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'updateStatus',
@@ -263,7 +263,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/skipUpdateVersion',
+    id: 'dsh-plugin-teamflow-auf#teamflow/skipUpdateVersion',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'skipUpdateVersion',
@@ -272,7 +272,7 @@ export const TEAMFLOW_DESCRIPTORS: readonly InvocationDescriptor[] = Object.free
     result: strict,
   },
   {
-    id: 'dsh-plugin-teamflow#teamflow/upgradeSelf',
+    id: 'dsh-plugin-teamflow-auf#teamflow/upgradeSelf',
     service: 'teamflow',
     namespace: 'teamflow',
     method: 'upgradeSelf',
@@ -287,6 +287,6 @@ export const TEAMFLOW_REMOTE_CONTRIBUTION: {
   readonly package: string
   readonly descriptors: readonly InvocationDescriptor[]
 } = Object.freeze({
-  package: 'dsh-plugin-teamflow',
+  package: 'dsh-plugin-teamflow-auf',
   descriptors: TEAMFLOW_DESCRIPTORS,
 })

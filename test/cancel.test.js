@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 中断（cancel）门禁回归测试。
+ * dsh-plugin-teamflow-auf — 中断（cancel）门禁回归测试。
  *
  * 契约（2026-09-16 起，含同日实测暴露的两处修正）：
  * - **只有 `status === 'running'` 的 run 可取消**，其余（completed/failed/interrupted/pending/未知 id）一律 false。
@@ -152,7 +152,7 @@ const pipelineSrc = PIPELINE_PARTS
   .map((f) => readFileSync(join(here, `../host/core/${f}.ts`), 'utf8'))
   .join('\n')
 const reportSrc = readFileSync(join(here, '../host/core/report.ts'), 'utf8')
-const block = /id: 'dsh-plugin-teamflow#teamflow\/cancel',[\s\S]*?\n  \}/.exec(descriptorSrc)
+const block = /id: 'dsh-plugin-teamflow-auf#teamflow\/cancel',[\s\S]*?\n  \}/.exec(descriptorSrc)
 ok(!!block, 'descriptors.ts 声明 teamflow/cancel')
 ok(!!block && /method: 'cancel'/.test(block[0]), "wire method = 'cancel'")
 ok(!!block && /parameters: \[p\('runId'\)\]/.test(block[0]), '参数恰为 [runId]（按钮只传这一个，无会话参数）')

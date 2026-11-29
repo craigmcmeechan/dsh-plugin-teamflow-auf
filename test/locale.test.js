@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — host 语言层单元与门禁（r9 / T1）。
+ * dsh-plugin-teamflow-auf — host 语言层单元与门禁（r9 / T1）。
  *
  * 覆盖（PRD AC-1/AC-2/AC-3/AC-9/AC-10/AC-11 的零 LLM 部分）：
  * 1) 语言解析链矩阵（纯函数、零异常、非法值逐级降级）
@@ -279,7 +279,7 @@ const OWNERSHIP = [
   ['../host/core/pipeline.ts', '跳过已完成阶段：'],
   ['../host/core/pipeline.ts', '流水线全部完成 ✅'],
   ['../host/core/pipeline.ts', '任务夹就绪：'],
-  ['../host/core/report.ts', '【团队研发流水线汇报】'],
+  ['../host/core/report.ts', '【TeamFlow AUF 流水线汇报】'],
   ['../host/core/report.ts', '合回决策：'],
   ['../host/core/report.ts', '尚未进入任何阶段'],
   ['../host/core/domain/state.ts', '【预编译产品状态'],

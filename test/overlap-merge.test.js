@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — dev 任务「文件交集合并」护栏（GitHub issue #4）。
+ * dsh-plugin-teamflow-auf — dev 任务「文件交集合并」护栏（GitHub issue #4）。
  *
  * **被修的 bug**（实锤 run `tf-mu6tb281-4n43oc`，2026-09-24 扫本机 58 个 run 捞出来的）：
  *  正常开发路径有「文件有交集 → 合并成一个任务」的护栏，但 **resume 补跑路径**（`executePipeline`

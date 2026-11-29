@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 澄清闸门埋点（clarify-log）行为测试（ADR-0010 D1/D2）。
+ * dsh-plugin-teamflow-auf — 澄清闸门埋点（clarify-log）行为测试（ADR-0010 D1/D2）。
  *
  * **为什么值得单独一个测试文件**：本模块存在的唯一理由就是「澄清命中时**不建 run**，那次裁决不落盘」——
  * 即 `journal.triage.blockers` 结构上记不到闸门有没有工作（2026-09-30 曾据此统计得出「闸门从未触发」

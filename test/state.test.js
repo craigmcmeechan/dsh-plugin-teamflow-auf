@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — state.json 读写的**字段完整性**门禁。
+ * dsh-plugin-teamflow-auf — state.json 读写的**字段完整性**门禁。
  *
  * **被修的 bug**（2026-09-18 实锤 probe-cache `tf-mu6tb281`）：
  * `loadState` 是**逐字段白名单重建**（`const base = emptyState()` 后逐个赋值，不是整体读取），

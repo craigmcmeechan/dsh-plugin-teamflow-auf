@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 验收结论解析（parseAcceptanceVerdict）回归测试。
+ * dsh-plugin-teamflow-auf — 验收结论解析（parseAcceptanceVerdict）回归测试。
  * 背景（历史 bug tf-msytlok5）：验收报告 ✅ 通过，但记忆回写段「SUMMARY.md 结构无需改动」
  * 被旧正则「无需改动」子串命中 → 误判 reject → 整条流水线置 failed。
  * 修复原则：只以显式「验收结论 / 整体结论」行为准，正文散文不做朴素子串匹配。

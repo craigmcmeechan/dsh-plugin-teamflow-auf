@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 流水线面词典（zh / en）。
+ * dsh-plugin-teamflow-auf — 流水线面词典（zh / en）。
  *
  * 消费区：core/pipeline.ts、core/domain/state.ts、core/workspace/sanity.ts、core/agent/runner.ts、
  * core/agent/guard.ts、core/report.ts（流水线日志 / 阶段 label / 状态注入块 / 护栏与重试诊断 /
@@ -26,6 +26,7 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'stageLabel.dev': '开发',
     'stageLabel.qa': 'QA 测试',
     'stageLabel.acceptance': '产品验收',
+    'stageLabel.f': '终审复核',
 
     /* ── 档位（zh 值仅与 MODE_REGISTRY 同形留档：modeLabel('zh') 由调用方传原值） ── */
     'mode.full.label': 'full（完整）',
@@ -48,6 +49,8 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'dev.techHeavy': '高级全栈工程师 · 技术方案',
     'dev.techLite': '架构师 · 架构蓝图',
     'dev.acceptance': '产品经理 · 最终验收',
+    'dev.final': '终审复核 · 治理收口',
+    'role.finalTeam': '终审复核',
     'dev.task': '开发 · {title}',
     'dev.taskRerun': '开发 · {title}（补跑）',
     'dev.taskRetry': '{label}（第 {n} 次重试）',
@@ -142,6 +145,8 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'log.qaBlocked': 'QA 阶段打回超限结束：需求转人工；接下来仍以「已知问题」模式跑一次**只读**产品验收（产出 ACCEPTANCE.md 与未闭环清单，结论强制为「需人工裁定」）',
     'log.patchDone': 'patch 档交付完成：单 agent 直改 + 自测即收口（无独立 QA/验收）',
     'log.accNoFile': '验收子代理回复成功但 {file}未落盘/为空——单轨契约（文件即产物）未兑现，需人工介入',
+    'log.finalNoFile': '终审复核子代理回复成功但 {file}未落盘/为空——单轨契约（文件即产物）未兑现，需人工介入',
+    'log.finalDone': '终审复核通过（治理收口完成）',
     'log.accNoVerdict': 'ACCEPTANCE.md 缺少「验收结论：」行（字面量模板未兑现）——不自动判通过，需人工确认结论',
     'log.accReject': '需求与现状不符（无需改动），流水线中断，需人工处理',
     'log.allDone': '流水线全部完成 ✅',
@@ -209,6 +214,8 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'err.devFail': '开发失败任务 {failed}/{total}：提测门禁拦截，不进 QA（已知缺口，QA 检查轮必然重复报告）',
     'err.accNoVerdict': 'ACCEPTANCE.md 缺少验收结论行，需人工确认结论',
     'err.accReject': '需求与现状不符，无需改动，需人工决定调整或取消需求',
+    'err.finalNoVerdict': 'FINAL.md 缺少终审结论行，需人工确认结论',
+    'err.finalRework': '终审复核不通过（存在未闭环的治理发现），需人工处理',
     'err.cancelled': '运行已取消',
 
     /* ── 护栏与重试诊断（runner） ──────────────────────────── */
@@ -299,7 +306,7 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'diag.envUnavailableStage': '{label} 环境不可用（命令工具持续以同一错误失败）：{detail}',
 
     /* ── 完成汇报（deliverCompletion） ──────────────────────── */
-    'report.header': '【团队研发流水线汇报】runId={id}',
+    'report.header': '【TeamFlow AUF 流水线汇报】runId={id}',
     'report.statusLine': '状态：{status}{error}',
     'report.error': '（{error}）',
     'report.stagesLine': '阶段：{stages}',
@@ -325,7 +332,7 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'report.needsHumanNoAcceptance': '⚠ **本轮未完成产品验收**（流程因需人工介入提前结束，验收阶段未运行）——请先处理人工介入项，不要据此合回 main。',
     'report.knownIssuesNoMerge': '⚠ **本轮验收是「已知问题」只读模式**（QA 打回超限后补跑的交付级视图）：ACCEPTANCE.md 与未闭环清单已产出，结论被**强制为需人工裁定**——先人工裁定未闭环阻断缺陷，**不要据此合回 main**；裁定后可 `teamflow_resume` 修复或另起需求。',
     'report.stashHint': '🧩 启动前 stash 的改动仍在暂存区：流水线完成后请执行 git stash pop 恢复你的改动',
-    'report.tabHint': '用户可打开「🏭 团队工作台」tab 查看阶段泳道、拖拽看板与 token 明细。',
+    'report.tabHint': '用户可打开「🏭 TeamFlow AUF 工作台」tab 查看阶段泳道、拖拽看板与 token 明细。',
     'report.next': '如需继续处理：可认领缺陷（teamflow_claim）、人工流转（teamflow_update）、断点重跑（teamflow_resume）。',
     'report.nextCancelled': '本 run 已停在取消点，**不会自动续跑**（host 无自动续跑机制）。如需继续，请让**用户**在工作台点「↻ 从断点重跑」——取消是人的决定，不要自行调用 teamflow_resume。',
     'report.cancelSource': '中断来源：{source}',
@@ -412,7 +419,7 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'cancelSource.unknown': '未记录（历史 run）',
     'log.cancelRequested': '收到中断请求（来源：{source}）——在下一个阶段边界生效，随后收尾为「已取消」',
     'report.relay': '若用户在场请简明转述以上要点；若无人值守仅记录即可，不必长篇回复。',
-    'report.notice': '团队研发流水线 {status}（runId={id}）',
+    'report.notice': 'TeamFlow AUF 流水线 {status}（runId={id}）',
     'report.status.completed': '✅ 已完成',
     'report.status.completedHuman': '⚠️ 已完成（需人工介入）',
     'report.status.failed': '❌ 失败',
@@ -448,6 +455,7 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'state.prdSummary': '- PRD 摘要：{summary}',
     'state.techSummary': '- 技术方案摘要：{summary}',
     'state.qaSummary': '- QA 摘要：{summary}',
+    'state.acceptanceSummary': '- 验收结论摘要：{summary}',
     'state.lastQaSummary': '- 上轮 QA 摘要：{summary}',
     'state.lastRun': '- 上轮：{requirement}{verdict}{folder}',
     'state.lastRunFolder': '（{folder}）',
@@ -482,6 +490,11 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'event.acceptNoReport': 'ACCEPTANCE.md 未落盘（单轨契约未兑现）',
     'event.acceptNoVerdict': 'ACCEPTANCE.md 缺少验收结论行（契约未兑现），需人工确认',
     'event.acceptVerdictMissing': '验收结论行缺失，需人工确认',
+    'event.finalFail': '终审复核失败',
+    'event.finalNoReport': 'FINAL.md 未落盘（单轨契约未兑现）',
+    'event.finalNoVerdict': 'FINAL.md 缺少终审结论行（契约未兑现），需人工确认',
+    'event.finalVerdictMissing': '终审结论行缺失，需人工确认',
+    'event.finalRework': '终审复核不通过，需人工处理',
     'event.reqMismatch': '需求与现状不符（无需改动），需人工决定调整或取消需求',
     'event.reqMismatchHuman': '需求与现状不符，需人工处理（调整或取消）',
     'event.acceptRework': '验收不通过（需返工）',
@@ -530,6 +543,7 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'stageLabel.dev': 'Development',
     'stageLabel.qa': 'QA testing',
     'stageLabel.acceptance': 'Product acceptance',
+    'stageLabel.f': 'Final review',
 
     /* ── 档位 ──────────────────────────────────────────────── */
     'mode.full.label': 'full (complete)',
@@ -552,6 +566,8 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'dev.techHeavy': 'Senior full-stack engineer · Technical design',
     'dev.techLite': 'Architect · Architecture blueprint',
     'dev.acceptance': 'Product manager · Final acceptance',
+    'dev.final': 'Final review · governance close-out',
+    'role.finalTeam': 'Final review',
     'dev.task': 'Dev · {title}',
     'dev.taskRerun': 'Dev · {title} (rerun)',
     'dev.taskRetry': '{label} (attempt {n})',
@@ -643,6 +659,8 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'log.qaBlocked': 'QA rework limit exceeded: the requirement needs human intervention; a **read-only** acceptance run still follows in known-issues mode (produces ACCEPTANCE.md plus the open-blockers list, and its conclusion is forced to "needs human decision")',
     'log.patchDone': 'patch delivery complete: single agent edits directly + self-test closes it out (no separate QA/acceptance)',
     'log.accNoFile': 'Acceptance subagent replied successfully but {file}was not written or is empty — the single-track contract (file is the artifact) is not honored; human intervention required',
+    'log.finalNoFile': 'Final-gate subagent replied successfully but {file}was not written or is empty — the single-track contract (file is the artifact) is not honored; human intervention required',
+    'log.finalDone': 'Final review gate passed (governance close-out complete)',
     'log.accNoVerdict': 'ACCEPTANCE.md has no acceptance verdict line (literal template not honored) — not auto-passed, human confirmation required',
     'log.accReject': 'The requirement does not match the current state (no change needed); pipeline interrupted, human handling required',
     'log.allDone': 'Pipeline fully completed ✅',
@@ -706,6 +724,8 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'err.breaker': ', fresh-token budget exceeded (circuit broken)',
     'err.devFail': 'Failed dev tasks {failed}/{total}: blocked by the pre-QA gate, not entering QA (known gaps would only be re-reported by QA)',
     'err.accNoVerdict': 'ACCEPTANCE.md has no acceptance verdict line; human confirmation required',
+    'err.finalNoVerdict': 'FINAL.md has no final verdict line; human confirmation required',
+    'err.finalRework': 'Final review gate failed (open governance findings); human intervention required',
     'err.accReject': 'The requirement does not match the current state and needs no change; a human must decide whether to adjust or cancel it',
     'err.cancelled': 'Run cancelled',
 
@@ -791,7 +811,7 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'diag.envUnavailableStage': '{label} environment unavailable (a command tool kept failing with the same error): {detail}',
 
     /* ── 完成汇报 ─────────────────────────────────────────── */
-    'report.header': '[Team R&D pipeline report] runId={id}',
+    'report.header': '[TeamFlow AUF pipeline report] runId={id}',
     'report.statusLine': 'Status: {status}{error}',
     'report.error': ' ({error})',
     'report.stagesLine': 'Stages: {stages}',
@@ -817,7 +837,7 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'report.needsHumanNoAcceptance': '⚠ **Product acceptance did NOT complete this run** (the pipeline stopped early for human intervention; the acceptance stage never ran) — resolve the human-intervention items first and do NOT merge main on this basis.',
     'report.knownIssuesNoMerge': '⚠ **This run\'s acceptance was the read-only "known issues" mode** (a delivery-level view produced after the QA rework limit was hit): ACCEPTANCE.md and the open-item list exist, but the outcome is **forced to needs-human** — decide on the open blocking defects first and do **NOT** merge main on this basis; afterwards you can `teamflow_resume` to fix them or start a new requirement.',
     'report.stashHint': '🧩 Changes stashed before the run are still in the stash: run git stash pop after the pipeline finishes to restore them',
-    'report.tabHint': 'The user can open the "🏭 Team workbench" tab to see stage lanes, the drag-and-drop board and token details.',
+    'report.tabHint': 'The user can open the "🏭 TeamFlow AUF workbench" tab to see stage lanes, the drag-and-drop board and token details.',
     'report.next': 'To continue: claim defects (teamflow_claim), move items manually (teamflow_update), or resume from a checkpoint (teamflow_resume).',
     'report.nextCancelled': 'This run stopped at the cancellation point and will **not** auto-resume (the host has no auto-resume mechanism). To continue, ask the **user** to click "↻ Resume from checkpoint" in the workbench — stopping was a human decision, so do not call teamflow_resume on your own.',
     'report.cancelSource': 'Stop requested by: {source}',
@@ -886,7 +906,7 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'cancelSource.unknown': 'not recorded (legacy run)',
     'log.cancelRequested': 'Stop request received (source: {source}) — takes effect at the next stage boundary, then finalizes as cancelled',
     'report.relay': 'If the user is present, relay the key points above briefly; if unattended, just record them — no long reply needed.',
-    'report.notice': 'Team R&D pipeline {status} (runId={id})',
+    'report.notice': 'TeamFlow AUF pipeline {status} (runId={id})',
     'report.status.completed': '✅ Completed',
     'report.status.completedHuman': '⚠️ Completed (human intervention required)',
     'report.status.failed': '❌ Failed',
@@ -922,6 +942,7 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'state.prdSummary': '- PRD summary: {summary}',
     'state.techSummary': '- Technical design summary: {summary}',
     'state.qaSummary': '- QA summary: {summary}',
+    'state.acceptanceSummary': '- Acceptance summary: {summary}',
     'state.lastQaSummary': '- Previous QA summary: {summary}',
     'state.lastRun': '- Previous run: {requirement}{verdict}{folder}',
     'state.lastRunFolder': ' ({folder})',
@@ -956,6 +977,11 @@ export const PIPELINE_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'event.acceptNoReport': 'ACCEPTANCE.md was not persisted (single-track contract unmet)',
     'event.acceptNoVerdict': 'ACCEPTANCE.md is missing the acceptance verdict line (contract unmet); human confirmation required',
     'event.acceptVerdictMissing': 'Acceptance verdict line missing; human confirmation required',
+    'event.finalFail': 'Final review gate failed',
+    'event.finalNoReport': 'FINAL.md was not persisted (single-track contract unmet)',
+    'event.finalNoVerdict': 'FINAL.md has no final verdict line (contract unmet); human confirmation required',
+    'event.finalVerdictMissing': 'Final verdict line missing; human confirmation required',
+    'event.finalRework': 'Final review gate failed; human intervention required',
     'event.reqMismatch': 'Requirement does not match reality (no changes needed); a human must decide to adjust or cancel it',
     'event.reqMismatchHuman': 'Requirement does not match reality; human handling required (adjust or cancel)',
     'event.acceptRework': 'Acceptance rejected (rework required)',

@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — PRD 确认单的「按 run 快照」（修「汇报层串了模版」）。
+ * dsh-plugin-teamflow-auf — PRD 确认单的「按 run 快照」（修「汇报层串了模版」）。
  *
  * 实锤 tf-mvaubzdz-5w606x（工作区 E:\Code\Agent\YiGui）：
  *   r5（tech 档，四柱节气精度 + 六爻装卦）的完成汇报里，**PRD 确认单的目标 / 12 条 AC / 8 项待拍板

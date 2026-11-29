@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 验证证据块（dev/qaFix 输出契约）提取测试。
+ * dsh-plugin-teamflow-auf — 验证证据块（dev/qaFix 输出契约）提取测试。
  * extractVerificationEvidence 从回复中提取 [Verification evidence] 块（审计存证用）。
  */
 import { extractVerificationEvidence, assessQaVerificationEvidence, fsRootOf } from '../host/util.ts'

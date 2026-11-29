@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 流水线画布的**视图数学**与**视图模式选择**（纯函数，无 React / 无宿主依赖）。
+ * dsh-plugin-teamflow-auf — 流水线画布的**视图数学**与**视图模式选择**（纯函数，无 React / 无宿主依赖）。
  *
  * 为什么单独成文件（2026-09-29）：
  * 客户端**没有 DOM 测试基建**（无 jsdom/happy-dom；`test/client-host-api.test.js` 只守宿主 API 契约面），

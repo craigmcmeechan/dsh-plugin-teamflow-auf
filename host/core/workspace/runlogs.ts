@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — 运行日志生命周期（B 方案 2026-09-15）：**日志根离开用户项目**。
+ * dsh-plugin-teamflow-auf core — 运行日志生命周期（B 方案 2026-09-15）：**日志根离开用户项目**。
  *
  * 【为什么需要】（用户提问：logs/teamflow 什么时候清理？直接放用户项目工作空间会不会有干扰？）
  * 实测规模：`_scratch/slugkit-en` 49 文件/498 KB、本插件仓 136 文件/3.0 MB、`products/tetris`

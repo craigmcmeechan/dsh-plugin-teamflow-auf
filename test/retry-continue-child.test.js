@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 重试复用同一子代理（"继续"，而不是新起一个）。
+ * dsh-plugin-teamflow-auf — 重试复用同一子代理（"继续"，而不是新起一个）。
  *
  * 动机（2026-10-28 复盘 tf-mvpjqs87-14qdxa）：重试原本每次 `runAgent` 新起 child —— 新 child 对上一轮
  * 一无所知，只能从零重读 PRD / TECHNICAL / 源码。该 run 单阶段 dev 184 次调用烧 18.4M token，

@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — Backlog 数据层与状态机（$DSH_HOME/teamflow/<product>/backlog/*）。
+ * dsh-plugin-teamflow-auf core — Backlog 数据层与状态机（$DSH_HOME/teamflow/<product>/backlog/*）。
  * 依赖：store.ts（原子读写）、context.ts（stores 缓存）。
  */
 import { fileFor, readJson, writeJson, teamflowRoot, persistJournal } from '../../../store.ts'
@@ -397,7 +397,7 @@ export function advanceTask(journal, to, summary, reason, _meta) {
 }
 
 /** 为唯一任务卡记录某角色的分配人（只写 assign 字段，不碰 status）。
- *  role='dev' → devAssign；role='qa' → qaAssign；role='accept' → acceptBy。 */
+ *  role='dev' → devAssign；role='qa' → qaAssign；role='accept' → acceptBy；role='final' → finalBy。 */
 export function noteTaskAssign(journal, role: string, assignee) {
   const store = storeFor(journal.workspace || 'default')
   const task = journal.taskId ? store.find('task', journal.taskId) : null
@@ -412,6 +412,7 @@ export function noteTaskAssign(journal, role: string, assignee) {
   }
   if (role === 'qa' && assignee) task.qaAssign = String(assignee)
   if (role === 'accept' && assignee) task.acceptBy = String(assignee)
+  if (role === 'final' && assignee) task.finalBy = String(assignee)
   store.persist()
   persistJournal(journal)
 }

@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 版本探测（`host/core/update-check.ts`）的确定性回归测试。
+ * dsh-plugin-teamflow-auf — 版本探测（`host/core/update-check.ts`）的确定性回归测试。
  *
  * 这个功能的价值全在「**什么时候不提示**」上——提示错了比不提示糟得多
  * （用户被推去做一次没必要的重装）。所以本文件的重心不是「能查出新版」，
@@ -187,7 +187,8 @@ console.log('── 7) 开关默认值 ──')
 {
   const prev = process.env.TEAMFLOW_UPDATE
   delete process.env.TEAMFLOW_UPDATE
-  expect(updateCheckEnabled(), true, '未设 → 默认开（产品路径不靠用户设开关）')
+  // AUF fork：registry 探测默认**关闭**（fork 与上游同名，默认开会引导「升级」回上游覆盖 fork 定制）
+  expect(updateCheckEnabled(), false, '未设 → 默认关（AUF fork 单一项目专用）')
   process.env.TEAMFLOW_UPDATE = '0'
   expect(updateCheckEnabled(), false, '0 → 关')
   process.env.TEAMFLOW_UPDATE = 'off'
@@ -203,7 +204,7 @@ console.log('── 8) upgradeGate：真一键的四道门禁（纯函数）─�
   const reg = { hasManager: true, activeRuns: 0, version: '0.3.0', sourceKind: 'registry' }
   const pass = upgradeGate(reg)
   expect(pass.ok, true, '服务在 + registry 装法 + 无活跃 run → 放行')
-  expect(pass.spec, 'dsh-plugin-teamflow@0.3.0', 'spec 由包名 + 版本拼出')
+  expect(pass.spec, 'dsh-plugin-teamflow-auf@0.3.0', 'spec 由包名 + 版本拼出')
 
   expect(upgradeGate({ ...reg, hasManager: false }).error, 'plugin-manager-unavailable',
     '⚠️ 精简 profile 没有插件管理服务 → 独立错误码（不能含糊成「升级失败」）')
@@ -212,7 +213,7 @@ console.log('── 8) upgradeGate：真一键的四道门禁（纯函数）─�
   expect(upgradeGate({ ...reg, activeRuns: 2 }).activeRuns, 2, '拒绝时带出活跃 run 数（UI 要说清原因）')
   expect(upgradeGate({ ...reg, version: '' }).error, 'missing-version', '没给版本 → 拒绝')
   expect(upgradeGate({ ...reg, version: 'garbage' }).error, 'missing-version', '版本号非法 → 拒绝（不让 pnpm 去试）')
-  expect(upgradeGate({ ...reg, version: '0.3.0-rc.1' }).spec, 'dsh-plugin-teamflow@0.3.0-rc.1', '预发布版本也接受')
+  expect(upgradeGate({ ...reg, version: '0.3.0-rc.1' }).spec, 'dsh-plugin-teamflow-auf@0.3.0-rc.1', '预发布版本也接受')
 
   // 新增维度：来源形态（10-12 真机踩到 —— 一键把本地 file: 装成了 registry 版）
   expect(upgradeGate({ ...reg, sourceKind: 'other' }).error, 'not-registry-install',
@@ -231,7 +232,7 @@ console.log('── 8) upgradeGate：真一键的四道门禁（纯函数）─�
 
 console.log('── 9) classifyInstallSource：来源形态归类 ──')
 {
-  for (const s of ['0.2.7', '^0.2.7', '~1.2', '>=1.0.0', 'v1.2.3', 'latest', '*', 'npm:dsh-plugin-teamflow@1.0.0']) {
+  for (const s of ['0.2.7', '^0.2.7', '~1.2', '>=1.0.0', 'v1.2.3', 'latest', '*', 'npm:dsh-plugin-teamflow-auf@1.0.0']) {
     expect(classifyInstallSource(s), 'registry', `registry 形态：${s}`)
   }
   for (const s of [
@@ -255,8 +256,8 @@ console.log('── 10) installCommand：给用户复制的那一条，必须是
   // `installRecipe` 是给**模型读**的说明书（带反引号 + 括注），拿来当复制内容会连引号括号一起带走
   // （用户 2026-10-12 实测：「你把引号和括号内容也带上了？」）。
   const envCli = { dshHome: 'C:\\u\\.dsh', profile: 'web', profileDir: 'C:\\u\\.dsh\\profiles\\web', cliOnPath: true, ok: true }
-  const c1 = installCommand(envCli, 'dsh-plugin-teamflow@0.2.7')
-  expect(c1, 'dsh plugin --profile web add "dsh-plugin-teamflow@0.2.7"', 'CLI 可用 → 单条命令，profile 名来自探测')
+  const c1 = installCommand(envCli, 'dsh-plugin-teamflow-auf@0.2.7')
+  expect(c1, 'dsh plugin --profile web add "dsh-plugin-teamflow-auf@0.2.7"', 'CLI 可用 → 单条命令，profile 名来自探测')
   expect(/[`（）()]|在插件目录|ASK THE USER/.test(String(c1)), false,
     '🔴 裸命令里不得出现反引号 / 括号 / 说明文字（那正是说明书 `installRecipe` 的东西）')
   expect(c1.includes('"') && c1.split('"').length % 2 === 1, true,
@@ -265,8 +266,8 @@ console.log('── 10) installCommand：给用户复制的那一条，必须是
   // dsh 不在 PATH ⇒ 没有「一条命令」形态；退到 profile 目录里手工装，但**必须自带 cd**
   // （命令会在任意 cwd 下被粘贴）。
   const envMan = { ...envCli, cliOnPath: false }
-  const c2 = installCommand(envMan, 'dsh-plugin-teamflow@0.2.7')
-  expect(c2, 'cd "C:\\u\\.dsh\\profiles\\web" && pnpm add "dsh-plugin-teamflow@0.2.7"', 'dsh 不在 PATH → `cd <绝对目录> && pnpm add`')
+  const c2 = installCommand(envMan, 'dsh-plugin-teamflow-auf@0.2.7')
+  expect(c2, 'cd "C:\\u\\.dsh\\profiles\\web" && pnpm add "dsh-plugin-teamflow-auf@0.2.7"', 'dsh 不在 PATH → `cd <绝对目录> && pnpm add`')
   expect(/[`（）()]|不在 PATH/.test(String(c2)), false, '同样不含反引号 / 括号 / 说明')
 
   // 探测失败 → 没有命令（宁可不给按钮，也不给一条错的命令）
@@ -274,7 +275,7 @@ console.log('── 10) installCommand：给用户复制的那一条，必须是
   expect(installCommand(envBad, 'x@1.0.0'), null, '探测失败 → null（不给命令）')
 
   // 命令本体单点定义：`installRecipe`（说明书）必须复用它，否则两边会各自漂移。
-  const recipe = installRecipe(envCli, 'dsh-plugin-teamflow@0.2.7', 'dsh-plugin-teamflow')
+  const recipe = installRecipe(envCli, 'dsh-plugin-teamflow-auf@0.2.7', 'dsh-plugin-teamflow-auf')
   expect(recipe.includes(c1), true, '说明书里的命令正文 == 复制用的裸命令（同一来源，不漂移）')
 
   // 接线：`updateStatus` 返回的 `command` 必须来自 `installCommand`，且不得再引 `installRecipe`

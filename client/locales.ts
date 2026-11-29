@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 客户端文案词典（zh / en）。
+ * dsh-plugin-teamflow-auf — 客户端文案词典（zh / en）。
  *
  * 机制：走宿主 `ctx.locale`（@deepseek-ai/dsh-client-locale），不自建 i18n：
  * - `apply()` 里 `ctx.locale.register(NS, { zh, en })` 注册两个词典；
@@ -89,6 +89,7 @@ export const zh = {
   'phase.dev': '开发',
   'phase.qa': 'QA 测试',
   'phase.acceptance': '产品验收',
+  'phase.f': '终审复核',
 
   'kind.req': '需求',
   'kind.task': '任务',
@@ -138,8 +139,8 @@ export const zh = {
   'stage.childJumpBtn': '🎬 跳转子代理会话',
   'stage.childJumpTip': '跳转到该阶段子代理会话（完整推理与工具调用轨迹）；跳转后请切换「对话」tab 查看',
   'stage.childNoneTip': '该阶段无可用子代理会话',
-  'stage.childCrossSessionTip': '该子代理由会话 {sid} 发起，跨会话跳转暂不支持——请打开其发起会话的团队工作台查看',
-  'stage.childCrossSessionNote': '跨会话暂不支持：该子代理由会话 {sid} 发起。如需查看轨迹，请打开其发起会话的团队工作台。',
+  'stage.childCrossSessionTip': '该子代理由会话 {sid} 发起，跨会话跳转暂不支持——请打开其发起会话的 TeamFlow AUF 工作台查看',
+  'stage.childCrossSessionNote': '跨会话暂不支持：该子代理由会话 {sid} 发起。如需查看轨迹，请打开其发起会话的 TeamFlow AUF 工作台。',
   'stage.childJumpNote': '跳转成功后，请切「对话」tab 查看该子代理的完整会话轨迹',
   'stage.evidenceTitle': '🔬 验证证据',
   'stage.evidenceMissing': '（缺失——契约未兑现，host 已记警告；可与该 run 的命令日志对照：run 期间在 logs/teamflow/<runId>/，结束后由 host 归档到 $DSH_HOME/teamflow/<workspace>/logs/<runId>/）',
@@ -158,14 +159,14 @@ export const zh = {
   'pipeline.listHint': '按阶段顺序列出；依赖结构（分波 / 连线）请切到「图形」视图',
 
   /* ── 会话内工作台：顶栏 / 看板 ─────────────────────────── */
-  'workbench.title': '团队工作台',
+  'workbench.title': 'TeamFlow AUF 工作台',
   'workbench.running': '流水线运行中',
   'workbench.idle': '空闲',
   'workbench.refresh': '🔄 刷新',
   'workbench.resumeTip': '断点续跑 {id}\n当前状态：{status}；跳过已完成阶段，从第一个未完成阶段重跑',
   'workbench.resuming': '续跑中…',
   'workbench.resumeBtn': '↻ 从断点重跑 #{id}',
-  'workbench.loadFailed': '⚠ {err}（确认已安装 dsh-plugin-teamflow 且 web 已重启）',
+  'workbench.loadFailed': '⚠ {err}（确认已安装 dsh-plugin-teamflow-auf 且 web 已重启）',
   'workbench.needsHumanBanner': '⚠ {n} 项需人工介入',
   'workbench.handle': '处理 {id}',
   'workbench.manualReason': '人工处理',
@@ -220,7 +221,7 @@ export const zh = {
   'team.noneNote': '不走 teamflow，模型直接工作',
 
   /* ── 全局面板：产品线栏 / run 列表 ─────────────────────── */
-  'panel.title': '🏭 团队工作台',
+  'panel.title': '🏭 TeamFlow AUF 工作台',
   'panel.subtitle': '全局面板 · 按产品线',
   'panel.currentSession': '当前会话 {sid}',
   'panel.noSession': '无当前会话',
@@ -431,6 +432,7 @@ export const en: Record<keyof typeof zh, string> = {
   'phase.dev': 'Development',
   'phase.qa': 'QA testing',
   'phase.acceptance': 'Acceptance',
+  'phase.f': 'Final review',
 
   'kind.req': 'Requirements',
   'kind.task': 'Tasks',
@@ -477,8 +479,8 @@ export const en: Record<keyof typeof zh, string> = {
   'stage.childJumpBtn': '🎬 Open subagent session',
   'stage.childJumpTip': 'Open this stage\'s subagent session (full reasoning and tool-call trail); then switch to the "Chat" tab',
   'stage.childNoneTip': 'No subagent session is available for this stage',
-  'stage.childCrossSessionTip': 'This subagent was started by session {sid}; cross-session navigation is not supported yet — open the Team Workbench in its originating session',
-  'stage.childCrossSessionNote': 'Cross-session navigation is not supported yet: this subagent was started by session {sid}. Open the Team Workbench in its originating session to see the trail.',
+  'stage.childCrossSessionTip': 'This subagent was started by session {sid}; cross-session navigation is not supported yet — open the TeamFlow AUF Workbench in its originating session',
+  'stage.childCrossSessionNote': 'Cross-session navigation is not supported yet: this subagent was started by session {sid}. Open the TeamFlow AUF Workbench in its originating session to see the trail.',
   'stage.childJumpNote': 'After jumping, switch to the "Chat" tab to see this subagent\'s full session trail',
   'stage.evidenceTitle': '🔬 Verification evidence',
   'stage.evidenceMissing': '(missing — the contract was not honored and the host logged a warning; cross-check with this run\'s command logs: logs/teamflow/<runId>/ while the run is live, archived by the host to $DSH_HOME/teamflow/<workspace>/logs/<runId>/ afterwards)',
@@ -496,14 +498,14 @@ export const en: Record<keyof typeof zh, string> = {
   'pipeline.viewList': 'List',
   'pipeline.listHint': 'Stages in order; switch to Graph for dependency structure (waves / edges)',
 
-  'workbench.title': 'Team Workbench',
+  'workbench.title': 'TeamFlow AUF Workbench',
   'workbench.running': 'Pipeline running',
   'workbench.idle': 'Idle',
   'workbench.refresh': '🔄 Refresh',
   'workbench.resumeTip': 'Resume {id}\nCurrent status: {status}; completed stages are skipped and the run restarts from the first unfinished stage',
   'workbench.resuming': 'Resuming…',
   'workbench.resumeBtn': '↻ Resume from #{id}',
-  'workbench.loadFailed': '⚠ {err} (make sure dsh-plugin-teamflow is installed and the web host was restarted)',
+  'workbench.loadFailed': '⚠ {err} (make sure dsh-plugin-teamflow-auf is installed and the web host was restarted)',
   'workbench.needsHumanBanner': '⚠ {n} item(s) need human intervention',
   'workbench.handle': 'Handle {id}',
   'workbench.manualReason': 'manual handling',
@@ -554,7 +556,7 @@ export const en: Record<keyof typeof zh, string> = {
   'team.none': 'No team (chat directly)',
   'team.noneNote': 'teamflow is not used; the model works directly',
 
-  'panel.title': '🏭 Team Workbench',
+  'panel.title': '🏭 TeamFlow AUF Workbench',
   'panel.subtitle': 'Global panel · by product line',
   'panel.currentSession': 'Session {sid}',
   'panel.noSession': 'No active session',

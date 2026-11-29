@@ -5,7 +5,7 @@ a small, opinionated codebase — please read this before opening PRs.
 
 ## What the project is
 
-`dsh-plugin-teamflow` is a **distributable plugin** for the DeepSeek Harness (dsh) host:
+`dsh-plugin-teamflow-auf` is a **distributable plugin** for the DeepSeek Harness (dsh) host:
 it turns "one-line requirement → multi-agent R&D pipeline" into a host capability
 (Cordis service + Web tab + model tools). All repo source is TypeScript/TSX; the package
 ships built `lib/` output (host must be built — Node's `strip-types` does not apply under

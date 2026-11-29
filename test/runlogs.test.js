@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 运行日志生命周期（B 方案 + 白名单过滤）回归测试。
+ * dsh-plugin-teamflow-auf — 运行日志生命周期（B 方案 + 白名单过滤）回归测试。
  *
  * 契约（2026-09-15 二审）：
  * - 暂存：`<workspacePath>/logs/teamflow/<runId>/`（子代理受 DSH 沙箱约束只能写工作区）；

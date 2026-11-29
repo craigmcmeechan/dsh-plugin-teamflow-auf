@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — state.json 预编译上下文索引。
+ * dsh-plugin-teamflow-auf core — state.json 预编译上下文索引。
  *
  * 目标：解决「每个新 run 都要从小代理全量读历史文档（PRD/TECH/QA）来重建认知」的 token 爆炸。
  * state.json 是跨 run 累积的结构化索引：每次 run 结束后由各阶段把「精简结论」沉淀进来，
@@ -127,6 +127,9 @@ export interface TeamflowState {
     runDocs?: string
     /** run 快照语言（'zh' | 'en'）：pipeline 按 journal.locale 写入，prompts/注入块据此渲染。 */
     locale?: string
+    /** AUF fork：团队 soul 注入表（阶段键 → soulKey；pipeline 起跑时按所选团队写入，
+     *  prompts/index.ts 的 SOUL(state, phase) 读取并拼到提示词开头）。 */
+    soul?: Record<string, string>
     /** 本轮 QA 是否复验轮（C 方案 2026-09-15）：pipeline 的 QA 循环写入，qaPrompt 据此追加复验纪律
      *  （复用上一轮探针 + 重跑缺陷行的检测命令）。缺省/夹具无此字段 = 首轮。 */
     qaReverify?: boolean
@@ -431,6 +434,12 @@ export function stateSliceFor(state: TeamflowState, role: RoleKey): string {
     if (state.stages.prd) lines.push(t(locale, 'state.prdSummary', { summary: state.stages.prd }))
     if (state.stages.tech) lines.push(t(locale, 'state.techSummary', { summary: state.stages.tech }))
     if (state.stages.qa) lines.push(t(locale, 'state.qaSummary', { summary: state.stages.qa }))
+  } else if (role === 'final') {
+    // 终审复核需要全链摘要：PRD/tech/QA/验收结论都要读（治理视角，独立于验收阶段）
+    if (state.stages.prd) lines.push(t(locale, 'state.prdSummary', { summary: state.stages.prd }))
+    if (state.stages.tech) lines.push(t(locale, 'state.techSummary', { summary: state.stages.tech }))
+    if (state.stages.qa) lines.push(t(locale, 'state.qaSummary', { summary: state.stages.qa }))
+    if (state.stages.acceptance) lines.push(t(locale, 'state.acceptanceSummary', { summary: state.stages.acceptance }))
   } else if (role === 'dev' || role === 'tech') {
     if (state.stages.tech) lines.push(t(locale, 'state.techSummary', { summary: state.stages.tech }))
     if (state.stages.prd) lines.push(t(locale, 'state.prdSummary', { summary: state.stages.prd }))

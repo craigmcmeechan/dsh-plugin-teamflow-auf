@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 收口提交面（.gitignore 幂等合并 + 自有日志 pathspec 排除）回归测试。
+ * dsh-plugin-teamflow-auf — 收口提交面（.gitignore 幂等合并 + 自有日志 pathspec 排除）回归测试。
  *
  * 背景（实锤 assetd run tf-mtwvwpxa-p3vw08）：prompts 强制子代理把命令日志与临时验证脚本写进
  * `logs/teamflow/`（Log discipline / TOKEN_HYGIENE），prompts 资源表同时把它定性为「日常不读」的

@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — Prompt 行为级契约测试（L1 评测层）。
+ * dsh-plugin-teamflow-auf — Prompt 行为级契约测试（L1 评测层）。
  *
  * 定位：smoke.js 是「源码子串断言」（对 prompts/index.ts 源文本 grep）；本文件更进一步——
  * **直接调用 prompt 工厂（纯函数），断言其产出的真实指令文本**仍携带关键契约锚点。
@@ -285,13 +285,13 @@ assertContract({
   fixture: prdWithContract,
 })
 // 样本来源必须是「本机已装插件」（2026-09-21 用户实锤）——npm 包实测只发 10 文件、**不含源码**，
-// 用户的孤立工作区里既没有 `plugins/dsh-plugin-teamflow`、也没有我们的源码；而任何 dsh 插件开发者
+// 用户的孤立工作区里既没有 `plugins/dsh-plugin-teamflow-auf`、也没有我们的源码；而任何 dsh 插件开发者
 // 机器上一定有 profile 里装好的插件（其 package.json 的 dsh 块 + cordis.patch.yml 才是权威现场）。
 assertContract({
   id: 'PRD-SAMPLE-SOURCE-LOCAL-FIRST', level: 'policy', targets: 'prdPrompt',
   intent: '样本首选项 = 本机已装 dsh 插件（不能只指本仓相对路径——用户机器上不存在）',
   include: [/先读本机已安装的 dsh 插件/, /\$DSH_HOME\/profiles\/\*\/node_modules/],
-  exclude: [/必须去读本仓已有的同类插件样本（plugins\/dsh-plugin-teamflow）\s*或宿主文档/],
+  exclude: [/必须去读本仓已有的同类插件样本（plugins\/dsh-plugin-teamflow-auf）\s*或宿主文档/],
   fixture: prdWithContract,
 })
 // ── 本机安装环境注入（2026-09-21 用户实锤：「每个用户环境不一样，路径不要写死」）──

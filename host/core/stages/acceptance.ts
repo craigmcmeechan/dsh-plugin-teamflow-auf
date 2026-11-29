@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — 产品验收阶段（交付判定 + 统一收口提交；QA 打回未超限才执行）。
+ * dsh-plugin-teamflow-auf core — 产品验收阶段（交付判定 + 统一收口提交；QA 打回未超限才执行）。
  *
  * v0.2.5 从 executePipeline 整体外移（2026-09-26 第 ② 步「包成命名单元」之后的第 ③ 步搬家）。
  * **函数体是逐 slice 搬来的原文，一字未改**——共享状态经 `ctx` 传入（原来靠闭包捕获），

@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — 运行期共享状态（进程单例）。
+ * dsh-plugin-teamflow-auf core — 运行期共享状态（进程单例）。
  * - runtime（agents/subagents/workspaceRegistry/agentDefaultModel/llm）：由 index=TeamflowService 的 static inject 注入（setRuntime）。
  * - runs/inFlight/activeProducts：流水线运行期 Map（跨 runner/pipeline/report/服务共享）。
  * 这是 ADR-0004「共享状态」在编排层的落点：共享对象集中、单向被 core 各模块 import（不反向）。

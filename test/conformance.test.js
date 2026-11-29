@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — L2 回放语料一致性评测（conformance）。
+ * dsh-plugin-teamflow-auf — L2 回放语料一致性评测（conformance）。
  *
  * 行业对应物：golden corpus 回归门禁（确定性判据，零 LLM 成本）。
  * 语料 = docs/benchmarks/corpus/ 冻结的真实形状阶段产物（含历史实证坑）；

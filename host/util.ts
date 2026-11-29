@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 通用纯工具（底座；依赖 constants.ts，无其他依赖）。
+ * dsh-plugin-teamflow-auf — 通用纯工具（底座；依赖 constants.ts，无其他依赖）。
  */
 import { REFUSAL_PATTERN, STAGE_MIN_LENGTH, DELIVERY_EVIDENCE_PATTERN, DEV_MAX_CONCURRENCY } from './constants.ts'
 import { readdirSync, statSync, existsSync, readFileSync } from 'node:fs'
@@ -390,7 +390,7 @@ export function normalizeSignal(s: unknown): AbortSignal {
 /**
  * 「暂停之后，有没有**人**给过答复」——确认单人工闸门的判据（2026-10-17 实锤 tf-mvc4jrl7-7g6hnb）。
  *
- * 实锤：插件把暂停汇报作为 `user/message` 注入主会话（`source.kind = 'plugin:dsh-plugin-teamflow'`），
+ * 实锤：插件把暂停汇报作为 `user/message` 注入主会话（`source.kind = 'plugin:dsh-plugin-teamflow-auf'`），
  * 模型把它当用户指令 ⇒ 自己调 `teamflow_resume` 把确认单批了（08:33:36 暂停 → 08:34:02 自调，
  * 窗口内零条人类消息）。ADR-0011 ① 要的是**人工**批准，不能靠模型自律。
  *
@@ -680,6 +680,7 @@ export const DOC_STAGE_FILES: Record<string, string[]> = {
   tech: ['TECHNICAL.md', 'TECH-CHANGE.md'],
   qa: ['QA-REPORT.md'],
   acceptance: ['ACCEPTANCE.md'],
+  f: ['FINAL.md'],
 }
 
 /** 任务夹产物读取（单轨契约：文件即产物——QA/验收 host 只读文件，回复仅摘要）。
@@ -1548,6 +1549,23 @@ export function parseAcceptanceVerdict(text) {
   if (!/通过|✅|⚠️|❌|📝/.test(accLine) && /\bpass(?:ed)?\b|\bfail(?:ed)?\b|not applicable/i.test(accLine)) return 'accepted'
   if (!/通过|✅|⚠️|❌|📝/.test(accLine)) return 'needs-human'
   return 'accepted'
+}
+
+/**
+ * 终审结论解析（AUF fork `f` 阶段，与 parseAcceptanceVerdict 同构、双档）。
+ * 结论行字面量模板（末行）：`终审结论：✅ 通过` / `终审结论：❌ 不通过` / en 双档。
+ * 无结论行 → 'needs-human'（宁严勿松：不猜结论，与验收阶段同一标准）。
+ */
+export function parseFinalVerdict(text) {
+  const doc = String(text || '')
+  const lines = doc.split('\n')
+  const literal = /^\s*(?:#{1,6}\s*|[-*+]\s*)?(?:终审结论|Final verdict)\s*[:：]/i
+  const hits = lines.filter((l) => literal.test(l))
+  const verdictLine = hits.length ? hits[hits.length - 1].replace(/\|.*/, '').trim() : ''
+  if (!verdictLine) return 'needs-human'
+  if (/❌|不通过|\bfail(?:ed)?\b/i.test(verdictLine)) return 'fail'
+  if (/✅|通过|\bpass(?:ed)?\b/i.test(verdictLine)) return 'pass'
+  return 'needs-human'
 }
 
 /** 架构蓝图（M1/M2）：tech/architect 阶段的产物契约，host 解析注入 dev。 */

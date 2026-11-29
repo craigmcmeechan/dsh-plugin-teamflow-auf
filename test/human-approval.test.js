@@ -1,8 +1,8 @@
 /**
- * dsh-plugin-teamflow — 确认单「人工批准」判据（纯函数行为断言）。
+ * dsh-plugin-teamflow-auf — 确认单「人工批准」判据（纯函数行为断言）。
  *
  * 背景（2026-10-17 实锤 tf-mvc4jrl7-7g6hnb）：插件把暂停汇报作为 `user/message` **注入**主会话
- * （`source.kind = 'plugin:dsh-plugin-teamflow'`），模型把它当用户指令 ⇒ 08:33:36 暂停、08:34:02
+ * （`source.kind = 'plugin:dsh-plugin-teamflow-auf'`），模型把它当用户指令 ⇒ 08:33:36 暂停、08:34:02
  * **模型自己**调 `teamflow_resume` 把确认单批了（窗口内零条人类消息）。ADR-0011 ① 要的是**人工**批准。
  *
  * 判据：宿主会话日志里人类消息带 `data.source.kind === 'user'`，注入消息带 `plugin:*` /
@@ -21,7 +21,7 @@ const eq = (a, b, m) => {
 
 const PAUSE = 1792220016000 // 暂停时刻（08:33:36）
 const userMsg = (t) => ({ type: 'user/message', time: t, data: { content: [{ type: 'text', text: '批准' }], source: { kind: 'user' } } })
-const pluginNotice = (t) => ({ type: 'user/message', time: t, data: { content: [{ type: 'text', text: '【团队研发流水线汇报】…' }], source: { kind: 'plugin:dsh-plugin-teamflow', form: 'notice' } } })
+const pluginNotice = (t) => ({ type: 'user/message', time: t, data: { content: [{ type: 'text', text: '【TeamFlow AUF 流水线汇报】…' }], source: { kind: 'plugin:dsh-plugin-teamflow-auf', form: 'notice' } } })
 const timeCtx = (t) => ({ type: 'user/message', time: t, data: { content: [{ type: 'text', text: 'Time sampled…' }], source: { kind: 'time-context' } } })
 const asst = (t) => ({ type: 'assistant/message', time: t, data: { junk: 'teamflow_resume' } })
 const sessionOf = (events) => ({ ownEvents: () => events })

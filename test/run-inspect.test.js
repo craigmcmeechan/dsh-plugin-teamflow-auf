@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — `scripts/run-inspect.mjs` 永久门禁（r12）。
+ * dsh-plugin-teamflow-auf — `scripts/run-inspect.mjs` 永久门禁（r12）。
  *
  * **为什么存在**：这是一个「只读巡检」脚本，三条性质都只靠约定就会被静默破坏：
  *  ① 只读（AC-10/11/12）——一次手滑的写盘调用不会报错，只会污染用户的 `$DSH_HOME`；

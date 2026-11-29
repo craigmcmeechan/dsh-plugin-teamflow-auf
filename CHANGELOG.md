@@ -2,6 +2,27 @@
 
 > 本插件首次公开发布版本为 **v0.1.0**；发布前的内部迭代（v0.3~v0.13）记录于 `AGENTS.md` §5，对外统一归到 v0.1.0。
 
+## [0.4.0-auf.0] - 2026-11-29
+
+> 主题：**TeamFlow AUF 单一项目 fork**——品牌更名（TeamFlow AUF / `dsh-plugin-teamflow-auf`）+ 内置 AUF 团队（八角色 agent soul）+ 追加团队门控的 `f` 终审复核阶段。本线不再跟随上游版本语义；本插件只服务于 Application UI Framework 仓库。
+
+### ➕ 新增
+
+- **AUF 团队**（内置，`id: "auf"`）：8 阶段流水线，每阶段注入 AUF `docs/agents/system-prompts/` 的对应 agent soul（`host/souls.ts` 精简版）：prd→Orchestrator、design→Researcher、scaffold/tech→Architect、dev→Implementer、qa→Test engineer、acceptance→Reviewer、f→Documentation（+安全条目）。
+- **`f` 终审复核阶段**：acceptance 之后、收口提交之前的独立治理收口（变更类 L0–L5 核对、架构边界、文档/changelog 治理、安全清单、`pnpm check/build/boundaries` 实跑证据）；产出 `FINAL.md`，末行结论行是唯一事实来源（缺失/未兑现 → needs-human 停线）。**团队门控**：仅声明了 `f` 的团队执行（存量 `dev` 团队与既有档位行为零变化）。
+- **收口提交门禁**：声明了 `f` 的团队在 `f` 未完成时**不提交**（`completed` 照常，交付文件保留在工作区）。
+- **update check 默认关闭**：本 fork 不发布到 npm，上游版本不是合法升级目标；显式 `TEAMFLOW_UPDATE=1` 才开启。
+
+### 🔧 行为变化
+
+- 团队阶段新增 `soulKey` 字段（缺省 = 不注入，存量 teams.json 零影响）。
+- `STAGE_POLICY` 每档末尾追加 `f`（`teamGated` 条件；未选团队 / 团队未声明 f → 不执行）。
+- 断点续跑（`interruptedPhaseOf`）按 journal 记录的团队重建阶段集，含 `f`。
+
+### 验证
+
+- 新增 `test/auf-fork.test.js`（f 门控矩阵、AUF 团队与 soul 映射、终审结论解析）；既有 48 个测试文件全部通过（typecheck 绿；`smoke-check` 的 5 项浏览器环境失败在**上游基线同样存在**，非本 fork 引入）。
+
 ## [0.3.5] - 2026-11-18
 
 > 主题：**dev 拆任务依赖缺失的可观测与源头补强（issue #19）**。本版让「技术方案没给任务标依赖」这一高发形态**不再静默退化成全并发**。

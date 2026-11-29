@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — 子代理执行器（并发池 / 单阶段运行 / 重试与熔断）。
+ * dsh-plugin-teamflow-auf core — 子代理执行器（并发池 / 单阶段运行 / 重试与熔断）。
  * 依赖：util/constants/types + core(context/metering)。
  */
 import { runtime, providerName, trackInFlight, untrackInFlight, liveChildAgentOf } from './context.ts'

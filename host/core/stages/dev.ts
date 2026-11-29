@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — 开发阶段（并发池 + 依赖分波 + resume 补跑 + 收口提测门禁）。
+ * dsh-plugin-teamflow-auf core — 开发阶段（并发池 + 依赖分波 + resume 补跑 + 收口提测门禁）。
  *
  * v0.2.5 从 executePipeline 整体外移（2026-09-26 第 ② 步「包成命名单元」之后的第 ③ 步搬家）。
  * **函数体是逐 slice 搬来的原文，一字未改**——共享状态经 `ctx` 传入（原来靠闭包捕获），

@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 「信号必须是真 AbortSignal」行为门禁。
+ * dsh-plugin-teamflow-auf — 「信号必须是真 AbortSignal」行为门禁。
  *
  * 背景（2026-10-17 issue #20 追评）：`host/util.ts` 的 `SAFE_SIGNAL` 曾是鸭子对象
  * `{ aborted:false, addEventListener(){}, removeEventListener(){}, throwIfAborted(){} }`，

@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — browser half 共享展示层（主题 token / 状态词表 / 格式化）。
+ * dsh-plugin-teamflow-auf — browser half 共享展示层（主题 token / 状态词表 / 格式化）。
  *
  * 会话内工作台（index.tsx）与全局面板（panel.tsx）共用：**只放无状态纯展示件**，
  * 不放任何 Remote 调用或会话上下文逻辑——两边数据来源不同（sessionId / productKey），
@@ -89,10 +89,10 @@ export const STATUS_COLOR = {
 }
 /** 阶段英文键 → 图标（2026-09-06 英文化：journal.phase 为英文键，展示名统一走词表——换语言即换表）。 */
 export const PHASE_ICON = {
-  prd: '📋', design: '🎨', scaffold: '🏗️', tech: '📐', dev: '💻', qa: '🧪', acceptance: '✅',
+  prd: '📋', design: '🎨', scaffold: '🏗️', tech: '📐', dev: '💻', qa: '🧪', acceptance: '✅', f: '🏛️',
 }
 /** phase 归一：英文键直通；存量中文映射（防御性——新数据全英文）。 */
-export const phaseKeyOf = (p) => ({ 'PRD 产品需求': 'prd', 'UI/UX 设计': 'design', '架构规划': 'scaffold', '技术方案': 'tech', '开发': 'dev', 'QA 测试': 'qa', '产品验收': 'acceptance' })[p] || String(p || '')
+export const phaseKeyOf = (p) => ({ 'PRD 产品需求': 'prd', 'UI/UX 设计': 'design', '架构规划': 'scaffold', '技术方案': 'tech', '开发': 'dev', 'QA 测试': 'qa', '产品验收': 'acceptance', '终审复核': 'f' })[p] || String(p || '')
 export const phaseNameOf = (p) => vocab('phase', phaseKeyOf(p))
 export const phaseIconOf = (p) => PHASE_ICON[phaseKeyOf(p)] || '⚙️'
 /**

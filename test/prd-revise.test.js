@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — PRD **续跑改写**的判据（纯函数 + 可 mock 的投递循环）。
+ * dsh-plugin-teamflow-auf — PRD **续跑改写**的判据（纯函数 + 可 mock 的投递循环）。
  *
  * 背景（2026-10-17，issue #11 后续）：确认单上「要改」此前是**重跑整个 PRD 子代理**。
  * 阶段子代理本来就是 continuable，可以对同一个 child 投一条修改要求，让它带着上下文只改那处

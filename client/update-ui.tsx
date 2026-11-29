@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 「有新版本 / 升级」这套 UI 的**唯一实现**（ADR-0012）。
+ * dsh-plugin-teamflow-auf — 「有新版本 / 升级」这套 UI 的**唯一实现**（ADR-0012）。
  *
  * 为什么不放进 `shared.tsx`：那边的约定是「**只放无状态纯展示件**，不放任何 Remote 调用」，
  * 而这里既要探测（读）也要升级（写）。

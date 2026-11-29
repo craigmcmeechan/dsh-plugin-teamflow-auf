@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — host 侧**接口一致性核对**测试。
+ * dsh-plugin-teamflow-auf — host 侧**接口一致性核对**测试。
  *
  * 冻结语料锁两端（都来自真实事故/真实产物，不是随手编的）：
  *   ① 温度换算（tf-mumf3bmo-yxlomp 的同构结构）→ 0 处；

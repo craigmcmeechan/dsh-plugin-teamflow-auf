@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — 运行期语言源（客户端推送槽 + 宿主 settings 只读端口）。
+ * dsh-plugin-teamflow-auf core — 运行期语言源（客户端推送槽 + 宿主 settings 只读端口）。
  *
  * 为什么单独一层：语言「从哪来」必须是**唯一读取点**，否则每个消费方各自读 settings /
  * 自建浏览器语言缓存，就会出现 PRD 明令禁止的并行机制与「同 run 语言漂移」。

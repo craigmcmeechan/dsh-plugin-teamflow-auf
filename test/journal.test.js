@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — journal（断点续跑）行为测试。
+ * dsh-plugin-teamflow-auf — journal（断点续跑）行为测试。
  * 直接 import store.ts（纯 node:fs 依赖），验证：
  * 1) journal 写入 → 原子持久化
  * 2) 模拟进程崩溃（running 残留）→ loadJournals 标记 interrupted

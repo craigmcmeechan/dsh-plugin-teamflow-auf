@@ -1,6 +1,6 @@
-# dsh-plugin-teamflow
+# TeamFlow AUF
 
-[![npm version](https://img.shields.io/npm/v/dsh-plugin-teamflow)](https://www.npmjs.com/package/dsh-plugin-teamflow) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](./LICENSE) — 本地安装（`file:`），不发布 npm
 
 [中文](./README.md) | English
 
@@ -86,7 +86,7 @@ Two hard constraints shaped this (details in `AGENTS.md` §3): **no `@Remote` de
 ## Directory structure
 
 ```
-dsh-plugin-teamflow/
+dsh-plugin-teamflow-auf/
   package.json          # dsh.bundle.patch + dsh.client declarations; exports point to lib/
   cordis.patch.yml      # plugin mount patch (insert block, entry uses the package root)
   tsdown*.config.ts     # builds: client → lib/client.js; host/store/descriptors → lib/*.mjs
@@ -151,14 +151,14 @@ range failed for rc. With the floor at `0.2.1-rc.5`, floor and host share a tupl
 
 May help / needs re-checking: 0.2.0 ships Windows ACL fixes (re-test the "fresh directory on E: fails grantWrite with Win32 5" issue) and `user-questions` gained timed waits and late replies (our clarification gate needs its call contract re-checked).
 
-If behaviour looks wrong after a dsh upgrade, check two things first: ① the session events this plugin injects (`tool-workflow/agent-start`, `user/message` with `source.kind='plugin:dsh-plugin-teamflow'`) must sit inside the host's event vocabulary — **a v4 host only accepts producer-owned source kinds (the v3 `plugin` wrapper is retired)**, and a v3 host's closed vocabulary does not accept `plugin:*` either (hence the v4 floor); `tool-workflow/agent-start` carries no message/source slot and is outside that check. **New custom event types must carry `ignorable: true`**, and known types must not add keys outside it; ② metering reads the host **projection keys** (`tokenUsage` / `sessionStats`), so if the host renames them or bumps their state version, `host/core/metering.ts` has to be updated in step. Compatibility checks and open follow-ups are recorded in `CHANGELOG.md` (0.1.6–0.1.9) and `docs/TODO.md` (for example, repeat detection still reads the deprecated event readers).
+If behaviour looks wrong after a dsh upgrade, check two things first: ① the session events this plugin injects (`tool-workflow/agent-start`, `user/message` with `source.kind='plugin:dsh-plugin-teamflow-auf'`) must sit inside the host's event vocabulary — **a v4 host only accepts producer-owned source kinds (the v3 `plugin` wrapper is retired)**, and a v3 host's closed vocabulary does not accept `plugin:*` either (hence the v4 floor); `tool-workflow/agent-start` carries no message/source slot and is outside that check. **New custom event types must carry `ignorable: true`**, and known types must not add keys outside it; ② metering reads the host **projection keys** (`tokenUsage` / `sessionStats`), so if the host renames them or bumps their state version, `host/core/metering.ts` has to be updated in step. Compatibility checks and open follow-ups are recorded in `CHANGELOG.md` (0.1.6–0.1.9) and `docs/TODO.md` (for example, repeat detection still reads the deprecated event readers).
 
 
 ## Install (for users)
 
 **Install from the in-app "Plugins" page** — web and desktop share the **same page**: sidebar →
 Plugins → "**Add plugin**" (or "More → Install third-party plugin") → enter an **npm package name**
-(`dsh-plugin-teamflow`), a **GitHub repo URL** or a **local directory path**.
+(`dsh-plugin-teamflow-auf`), a **GitHub repo URL** or a **local directory path**.
 
 > ⚠️ **Install once per end**: the desktop app (dsh 0.2.0+) runs from a separate `desktop` profile
 > (`~/.dsh/profiles/desktop`) with its own `node_modules` — install it on one end only and **the other
@@ -170,10 +170,10 @@ refuses `--profile desktop` since that profile is Electron-managed):
 
 ```bash
 # Install from npm — into the web profile
-dsh plugin --profile web add dsh-plugin-teamflow
+dsh plugin --profile web add dsh-plugin-teamflow-auf
 
 # Local source directory (during development)
-dsh plugin --profile web add file:./plugins/dsh-plugin-teamflow
+dsh plugin --profile web add file:./plugins/dsh-plugin-teamflow-auf
 ```
 
 After install, **restart** `dsh --profile web` (or restart the desktop app) for the host `teamflow-host` to take effect:
@@ -206,7 +206,7 @@ Command-line upgrade (equivalent alternative, handy for scripting):
 
 ```bash
 # web profile
-dsh plugin --profile web add dsh-plugin-teamflow@latest
+dsh plugin --profile web add dsh-plugin-teamflow-auf@latest
 
 # For the desktop app, use the in-app "Plugins" page (the CLI refuses --profile desktop)
 ```
@@ -225,7 +225,7 @@ Don't want a specific version nagging you? The banner has "Skip this version" �
 ## Uninstall (for users)
 
 ```bash
-dsh plugin --profile web remove dsh-plugin-teamflow
+dsh plugin --profile web remove dsh-plugin-teamflow-auf
 ```
 
 After restarting `dsh --profile web`, the plugin is fully removed (the model-side `teamflow_*` tools and the 🏭 Team Workspace tab disappear).

@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — 版本探测（ADR-0012 D3）。
+ * dsh-plugin-teamflow-auf core — 版本探测（ADR-0012 D3）。
  *
  * 回答一个问题：**本机装的 TeamFlow 是不是旧版本**，且不打扰、不阻断、不泄密。
  *
@@ -60,7 +60,12 @@ export function updateCacheFile(): string {
  *  ⚠️ **不进公开工具 schema** —— 同 `craft` / `confirm` / `clarify` 的处置：
  *  用户不会主动设的开关，公开出来只会变成噪音；它只服务于 A/B 对照与端到端验证的强制位。 */
 export function updateCheckEnabled(): boolean {
-  return envFlagOn('TEAMFLOW_UPDATE')
+  // TeamFlow AUF fork（单一项目专用）：registry 探测默认**关闭**——本 fork 不发布到 npm，
+  // 上游 dsh-plugin-teamflow 的版本不是本 fork 的合法升级目标（探测只会给出无法安装或
+  // 覆盖 fork 定制的提示）。显式设 TEAMFLOW_UPDATE=1（或任何非 0/false/off/no 值）才会开启（仅调试用）。
+  const raw = process.env.TEAMFLOW_UPDATE
+  if (raw === undefined || String(raw).trim() === '') return false
+  return !/^(0|false|off|no)$/i.test(String(raw).trim())
 }
 
 /** 版本号解析：`x.y.z` ＋ 可选 `-prerelease` ＋ 可选 `+build`（build 不参与比较）。 */

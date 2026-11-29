@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 内存 run 注册表有界化（淘汰决策 + 磁盘回读）回归测试。
+ * dsh-plugin-teamflow-auf — 内存 run 注册表有界化（淘汰决策 + 磁盘回读）回归测试。
  *
  * 契约（2026-09-26 起）：
  * - `runs` 只 set 不 delete（旧实现，全仓 grep 实锤）+ 启动 loadJournals 全量灌入 → 常驻宿主跨工作区

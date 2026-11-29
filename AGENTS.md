@@ -1,4 +1,4 @@
-# AGENTS.md — TeamFlow 插件开发守则与产品记忆锚点（dsh-plugin-teamflow）
+# AGENTS.md — TeamFlow AUF 插件开发守则与产品记忆锚点（dsh-plugin-teamflow-auf）
 
 > **任何加入本插件开发的 Agent（团队成员）必须先通读本文件**，再按 §2 文档索引读取对应文档，
 > 不要在未了解现状前自行全量探索代码。
@@ -9,7 +9,7 @@
 
 ## 1. 这是什么
 
-- **产品**：`dsh-plugin-teamflow` —— DeepSeek Harness 可分发插件，把「一句话需求 → 多 Agent 团队研发流水线」做成宿主能力。
+- **产品**：`dsh-plugin-teamflow-auf` —— DeepSeek Harness 可分发插件，把「一句话需求 → 多 Agent 团队研发流水线」做成宿主能力。
 - **形态**：host（Cordis service `teamflow`，node 侧）+ client（Web「🏭 团队工作台」tab）+ 模型工具（`teamflow_*`）。
 - **运行环境**：web profile 宿主组合真实 Node 进程；`file:` 安装 + 从 profile 副本加载。
 - **当前状态**（v0.3.5 开发线）：

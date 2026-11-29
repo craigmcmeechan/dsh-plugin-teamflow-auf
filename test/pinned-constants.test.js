@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 「技术方案钉死的常量」守卫测试。
+ * dsh-plugin-teamflow-auf — 「技术方案钉死的常量」守卫测试。
  *
  * 事故（2026-10-27 tf-mvpjqs87-14qdxa）：PRD §3.1 表格写「日主 +10、总权 22」，TECHNICAL §47 写
  * `DAY_MASTER_SELF = 10`；QA 缺陷修复轮把它改成 **4 / 16**，并把「断言该常量」的测试一起改成断言 4，

@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — PRD 确认单（ADR-0011 ①）。
+ * dsh-plugin-teamflow-auf core — PRD 确认单（ADR-0011 ①）。
  *
  * **为什么数据全部走结构化来源、不抽 PRD 正文**：
  * PRD 的小节标题是模型自由写的（prompt 只要求 "background & goals … scope & non-goals"），

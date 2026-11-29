@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — dev 任务身份与 resume 判定（2026-09-18 实锤修复）。
+ * dsh-plugin-teamflow-auf — dev 任务身份与 resume 判定（2026-09-18 实锤修复）。
  *
  * **被修的 bug**（probe-cache `tf-mu6tb281-4n43oc`，用户实测「T0 被触发两次，第一次明面成功了」）：
  *  1. 冲突检测把 files 有交集的任务**合并**成一个子代理执行，合并时 `title` 被**拼接**成

@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 工具与分诊面词典（zh / en）。
+ * dsh-plugin-teamflow-auf — 工具与分诊面词典（zh / en）。
  *
  * 消费区：host/index.ts（`teamflow_*` 工具返回/render/错误串、分支决策问句与选项）、
  * core/triage.ts（分诊理由与档位词表）、core/domain/backlog.ts（工具面错误串与默认 reason）。
@@ -50,7 +50,7 @@ export const TOOLS_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'tool.start.blockerGuessNone': '未给倾向（由你定）',
     'tool.start.blockerChanges': '影响面',
     'tool.start.blockerRework': '猜错的代价',
-    'tool.start.started': '团队研发流水线已启动（runId={runId}，{status}），正在后台执行。【重要】你现在停手：不要自行读取/修改代码实现该需求，不要重复跑测试验证——实现、QA、汇报由流水线各阶段完成。你只需告知用户流水线已启动，等待流水线完成后的官方完成汇报，再向用户转述结果。可用 teamflow_status 查询进度/阶段 token；backlog 已持久化到 $DSH_HOME/teamflow。\n【回复语言】用中文回复用户。',
+    'tool.start.started': 'TeamFlow AUF 流水线已启动（runId={runId}，{status}），正在后台执行。【重要】你现在停手：不要自行读取/修改代码实现该需求，不要重复跑测试验证——实现、QA、汇报由流水线各阶段完成。你只需告知用户流水线已启动，等待流水线完成后的官方完成汇报，再向用户转述结果。可用 teamflow_status 查询进度/阶段 token；backlog 已持久化到 $DSH_HOME/teamflow。\n【回复语言】用中文回复用户。',
     'tool.start.paused': '当前会话已暂停 teamflow。如需恢复，调用 teamflow_resume_session；或直接写代码。',
     'tool.start.noTeam': '请先通过输入框旁的 🏭 按钮选择团队，再发送需求消息。未选团队时不走 teamflow。',
     'tool.start.confirmQuestion': '这条消息（「{requirement}」）更像反馈/建议（含疑问句式）而非明确开发需求。请先向用户确认：是否要实现？',
@@ -131,7 +131,7 @@ export const TOOLS_DICT: Record<'zh' | 'en', Record<string, string>> = {
     /* ── backlog 数据层（工具返回面） ──────────────────────── */
     'backlog.notFound': '找不到 {kind} #{id}',
     'backlog.badStatus': '非法状态 {to}',
-    'backlog.unknownRole': '未知角色 {role}（支持 dev/qa/accept）',
+    'backlog.unknownRole': '未知角色 {role}（支持 dev/qa/accept/final）',
     'tool.start.noRequirement': '(未提供需求)',
 
     /* ── 分诊（triage） ───────────────────────────────────── */
@@ -167,7 +167,7 @@ export const TOOLS_DICT: Record<'zh' | 'en', Record<string, string>> = {
     'tool.start.blockerGuessNone': 'no leaning given (your call)',
     'tool.start.blockerChanges': 'What it changes',
     'tool.start.blockerRework': 'Cost if guessed wrong',
-    'tool.start.started': 'The team R&D pipeline has started (runId={runId}, {status}) and runs in the background. [IMPORTANT] Stop now: do not read or modify code to implement this requirement yourself, and do not rerun tests for verification — implementation, QA and reporting are handled by the pipeline stages. Just tell the user the pipeline has started, wait for the official completion report, and relay its result. Use teamflow_status to check progress/stage tokens; the backlog is persisted under $DSH_HOME/teamflow.\n[Reply language] Reply to the user in English.',
+    'tool.start.started': 'The TeamFlow AUF pipeline has started (runId={runId}, {status}) and runs in the background. [IMPORTANT] Stop now: do not read or modify code to implement this requirement yourself, and do not rerun tests for verification — implementation, QA and reporting are handled by the pipeline stages. Just tell the user the pipeline has started, wait for the official completion report, and relay its result. Use teamflow_status to check progress/stage tokens; the backlog is persisted under $DSH_HOME/teamflow.\n[Reply language] Reply to the user in English.',
     'tool.start.paused': 'teamflow is paused for the current session. Call teamflow_resume_session to resume, or just write the code directly.',
     'tool.start.noTeam': 'Pick a team via the 🏭 button next to the input box before sending the requirement. Without a team, teamflow is not used.',
     'tool.start.confirmQuestion': 'This message ("{requirement}") looks more like feedback/suggestion (interrogative phrasing) than a clear development requirement. Confirm with the user first: do they want it implemented?',
@@ -246,7 +246,7 @@ export const TOOLS_DICT: Record<'zh' | 'en', Record<string, string>> = {
     /* ── backlog 数据层（工具返回面） ──────────────────────── */
     'backlog.notFound': 'Cannot find {kind} #{id}',
     'backlog.badStatus': 'Invalid status {to}',
-    'backlog.unknownRole': 'Unknown role {role} (supported: dev/qa/accept)',
+    'backlog.unknownRole': 'Unknown role {role} (supported: dev/qa/accept/final)',
     'tool.start.noRequirement': '(no requirement provided)',
 
     /* ── 分诊 ─────────────────────────────────────────────── */

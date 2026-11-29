@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 需求澄清闸门（Phase 1）纯函数与兜底行为测试。
+ * dsh-plugin-teamflow-auf — 需求澄清闸门（Phase 1）纯函数与兜底行为测试。
  *
  * 覆盖三件容易悄悄回退的东西：
  *  1) **合格线（qualifyBlockers）**：三条证据（≥2 互斥读法 / 影响面 / 返工代价）齐备才留，
@@ -156,8 +156,8 @@ ok(pfItems.length >= 4 && pfInst.length > pfItems.length, 'plugin-full：install
 ok(pfItems.every((it) => it.requirement && it.criteria), '每条契约都带「要求 + 判据形态」（否则 PM 写不出可测 AC）')
 ok(!/manifestVersion|bundle\.patch|dsh\.client/.test(JSON.stringify(ARTIFACT_CONTRACTS)), '契约表**不硬编码宿主字段名**（字段名随宿主版本演进，必须让 PM 读同仓样本核实）')
 // 样本来源（2026-09-21 用户实锤修正）：首选项必须是**本机已装 dsh 插件**——npm 包不发源码（实测 pack 10 文件），
-// 用户机器上既没有 plugins/dsh-plugin-teamflow 这个路径、也没有我们的源码，只有 profile 里装好的插件。
-ok(ARTIFACT_REFERENCE_SAMPLES['plugin-full'].includes('plugins/dsh-plugin-teamflow'), 'plugin-full 仍保留本仓样本（次选：工作区恰在本仓时可就近读）')
+// 用户机器上既没有 plugins/dsh-plugin-teamflow-auf 这个路径、也没有我们的源码，只有 profile 里装好的插件。
+ok(ARTIFACT_REFERENCE_SAMPLES['plugin-full'].includes('plugins/dsh-plugin-teamflow-auf'), 'plugin-full 仍保留本仓样本（次选：工作区恰在本仓时可就近读）')
 ok(/DSH_HOME/.test(LOCAL_PLUGIN_SAMPLES_HINT) && /profiles/.test(LOCAL_PLUGIN_SAMPLES_HINT) && /node_modules/.test(LOCAL_PLUGIN_SAMPLES_HINT), '样本首选项是「本机已装 dsh 插件」（$DSH_HOME/profiles/*/node_modules），任何开发机都有')
 ok(!/^[A-Za-z]:[\\/]/.test(LOCAL_PLUGIN_SAMPLES_HINT) && !LOCAL_PLUGIN_SAMPLES_HINT.includes('E:'), '样本路径不写死绝对路径（用 $DSH_HOME 表达，跨机器成立）')
 ok(artifactContractsFor('cli', false).some((it) => /bin|可执行/.test(it.requirement + it.criteria)), 'cli：契约含可执行入口')
@@ -430,7 +430,7 @@ console.log('     用户是源码运行 `pnpm dsh`（dsh 不在 PATH）、profil
 console.log('     `dsh plugin --profile web add` 在他机器上跑不通；故改为**运行时探测**，探测不出就问用户')
 {
   // ── profileFromModulePath：从插件自身路径反推（纯函数）──
-  const win = profileFromModulePath('C:\\Users\\u\\.dsh\\profiles\\web\\node_modules\\dsh-plugin-teamflow\\lib\\host.mjs')
+  const win = profileFromModulePath('C:\\Users\\u\\.dsh\\profiles\\web\\node_modules\\dsh-plugin-teamflow-auf\\lib\\host.mjs')
   ok(!!win && win.profile === 'web', 'Windows 形态反推出 profile 名（web）')
   ok(!!win && win.dir.endsWith('profiles\\web'), 'Windows 形态反推出 profile 目录')
   ok(!!win && win.home === 'C:\\Users\\u\\.dsh', 'Windows 形态反推出 DSH_HOME')

@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — host half（阶段 3：TypertRemoteService 版本）。
+ * dsh-plugin-teamflow-auf — host half（阶段 3：TypertRemoteService 版本）。
  *
  * TeamFlow 团队研发流水线宿主数据层：
  * - backlog 持久化到 $DSH_HOME/teamflow/<product>/backlog/{requirements,tasks,bugs}.json
@@ -778,7 +778,7 @@ function tryFlushPendingInjections(sessionId: string): void {
     // 裸 payload 落盘后加载即「lacks an identified message」（实锤 session-8c3f9888 seq 10））
     agent.inject(createUserMessage({
       content: [{ type: 'text', text: teamflowContextText(pending.teamIcon, pending.teamName, pending.teamId) }],
-      source: { kind: 'plugin:dsh-plugin-teamflow', form: 'instructions' },
+      source: { kind: 'plugin:dsh-plugin-teamflow-auf', form: 'instructions' },
     }))
     pendingInjections.delete(sessionId)
   } catch (e) { /* inject 失败静默 */ }
@@ -884,7 +884,7 @@ export class TeamflowService extends TypertRemoteService {
     }
     // 团队选择已通过 UI "+" 按钮驱动，不再需要 prompt 注入引导模型
     ctx.typert.register({
-      package: 'dsh-plugin-teamflow',
+      package: 'dsh-plugin-teamflow-auf',
       face: 'host',
       schemas: [],
       model: { services: [], events: [], objects: [] },
@@ -1346,7 +1346,7 @@ export class TeamflowService extends TypertRemoteService {
     // 必须经 createUserMessage（同上：裸 payload 缺 id/role → 宿主 v2 加载校验失败）
     const injectPayload = createUserMessage({
       content: [{ type: 'text', text: teamflowContextText(team.icon, teamNameOf(ambientLocale(), team), tid) }],
-      source: { kind: 'plugin:dsh-plugin-teamflow', form: 'instructions' },
+      source: { kind: 'plugin:dsh-plugin-teamflow-auf', form: 'instructions' },
     })
     if (agent && typeof agent.inject === 'function') {
       try { agent.inject(injectPayload) } catch (e) { /* inject 失败不影响主流程 */ }

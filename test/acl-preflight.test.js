@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — Windows ACL 预检（2026-09-25）。
+ * dsh-plugin-teamflow-auf — Windows ACL 预检（2026-09-25）。
  *
  * **被修的问题**（用户原话「每次新建目录然后跑流水线，每次都碰到 ACL，agent 每次需要
  * 排查几分钟」）：宿主 sandbox 的 grantWrite 写 mandatory label 需要 WRITE_OWNER，而

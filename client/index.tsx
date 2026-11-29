@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — browser half（v0.7 视觉重构：「精密工程控制台」）。
+ * dsh-plugin-teamflow-auf — browser half（v0.7 视觉重构：「精密工程控制台」）。
  *
  * 注册 conversation.view tab「🏭 团队工作台」（与 chat / 轨迹并列）：
  * - 流水线图形工作流：阶段泳道 + 节点卡片（状态/耗时/token/子代理会话）+ 实时轮询
@@ -1062,7 +1062,7 @@ function unwrap(res: RpcEnvelope | undefined | null, what?: string): any {
 /* 「有新版本 / 升级」这套 UI 已抽到 `update-ui.tsx` —— 工作台、全局面板、宿主插件页三处共用一份。 */
 
 /** 本插件在 registry 上的包名（与 host 侧 `PLUGIN_PACKAGE_NAME` 同值）。 */
-const PLUGIN_PKG = 'dsh-plugin-teamflow'
+const PLUGIN_PKG = 'dsh-plugin-teamflow-auf'
 
 /* 版本探测 hook 也已抽到 `update-ui.tsx`（三处共用；手动「检查更新」走它的强制重查）。 */
 

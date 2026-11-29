@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — `scripts/qa-rounds-report.mjs` 永久门禁（r11）。
+ * dsh-plugin-teamflow-auf — `scripts/qa-rounds-report.mjs` 永久门禁（r11）。
  *
  * **为什么存在**：这个脚本的默认文本态是给维护者看的，`--json` 是给程序看的，
  * 两者的正确方向相反——文本要**字节零变化**（旧模板逐字保留，缺字段仍输出 `undefined`），

@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 越界发现（`[OUT-OF-SCOPE]`）解析与接线测试。
+ * dsh-plugin-teamflow-auf — 越界发现（`[OUT-OF-SCOPE]`）解析与接线测试。
  *
  * 事故背景（2026-10-27 tf-mvpjqs87-14qdxa）：dev 任务按契约**不许改别人的文件**（并发写会静默
  * 丢失），于是 T1 发现 T2 文件里 3 个失败用例并定位到行后，只能写进自由文本 summary —— 没人接手，

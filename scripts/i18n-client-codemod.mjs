@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 一次性 codemod：把 client/index.tsx 与 client/panel.tsx 的
+ * dsh-plugin-teamflow-auf — 一次性 codemod：把 client/index.tsx 与 client/panel.tsx 的
  * 中文字面量替换为 locales.ts 的 `t('key')` 调用（v0.1.9 客户端双语 P1）。
  *
  * 用法：node scripts/i18n-client-codemod.mjs
@@ -103,7 +103,7 @@ const MAP = {
       "title: t('workbench.resumeTip', { id: activeRun.id, status: runStatusText(activeRun.status) }),"],
     ["}, busy ? '续跑中…' : `↻ 从断点重跑 #${String(activeRun.id).slice(-6)}`) : null,",
       "}, busy ? t('workbench.resuming') : t('workbench.resumeBtn', { id: String(activeRun.id).slice(-6) })) : null,"],
-    ['}, `⚠ ${err}（确认已安装 dsh-plugin-teamflow 且 web 已重启）`) : null,', "}, t('workbench.loadFailed', { err })) : null,"],
+    ['}, `⚠ ${err}（确认已安装 dsh-plugin-teamflow-auf 且 web 已重启）`) : null,', "}, t('workbench.loadFailed', { err })) : null,"],
     ['}, `⚠ ${needHuman.length} 项需人工介入`),', "}, t('workbench.needsHumanBanner', { n: needHuman.length })),"],
     ["props.sessionId, '人工处理'); refresh() },", "props.sessionId, t('workbench.manualReason')); refresh() },"],
     ['}, `处理 ${item.id}`)', "}, t('workbench.handle', { id: item.id }))"],

@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — 完成汇总投递（流水线结束 → 通知发起会话的 Agent）。
+ * dsh-plugin-teamflow-auf core — 完成汇总投递（流水线结束 → 通知发起会话的 Agent）。
  * 依赖：@deepseek-ai/dsh-llm（createUserMessage）、util/types。
  */
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
@@ -205,7 +205,7 @@ export function deliverCompletion(journal: Journal, parent: ParentAgentLike): vo
     const message = createUserMessage({
       content: [{ type: 'text', text }],
       source: {
-        kind: 'plugin:dsh-plugin-teamflow',
+        kind: 'plugin:dsh-plugin-teamflow-auf',
         form: 'notice',
         // 状态词走词典（未知状态回落原始 status 字面量）
         summary: t(locale, 'report.notice', { status: noticeStatus, id: journal.id }),

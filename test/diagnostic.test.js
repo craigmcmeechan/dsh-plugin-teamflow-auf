@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 重试诊断包（refusalHit / buildRetryDiagnostic）回归测试。
+ * dsh-plugin-teamflow-auf — 重试诊断包（refusalHit / buildRetryDiagnostic）回归测试。
  * 背景：withRetry 原样重试 = 盲试——子代理不知道上次为什么失败（拒绝词？过短？stopReason？护栏？）。
  * 修复：重试 prompt 附诊断块（失败分类/详情/护栏原因/产出尾部），insubstantial 细分拒绝词命中点。
  */

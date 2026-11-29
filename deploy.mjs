@@ -36,7 +36,7 @@ const DSH_HOME = process.env.DSH_HOME || join(homedir(), '.dsh')
 // 与跑 Web 的 `web` profile 各自一份 node_modules ⇒ 插件要分别装、分别同步，否则桌面版里那份会静默陈旧。
 // 用法：`DSH_PROFILE=desktop node deploy.mjs --sync`；不给则仍同步 web（保持既有调用不变）。
 const PROFILE_NAME = process.env.DSH_PROFILE || 'web'
-const PROFILE = join(DSH_HOME, 'profiles', PROFILE_NAME, 'node_modules', 'dsh-plugin-teamflow')
+const PROFILE = join(DSH_HOME, 'profiles', PROFILE_NAME, 'node_modules', 'dsh-plugin-teamflow-auf')
 
 const FILES = [
   'package.json',
@@ -52,6 +52,7 @@ const FILES = [
   'host/locales/pipeline.ts',
   'host/locales/tools.ts',
   'host/prompts/index.ts',
+  'host/souls.ts',
   'host/core/agent/context.ts',
   'host/core/locale.ts',
   'host/core/domain/backlog.ts',
@@ -64,6 +65,7 @@ const FILES = [
   'host/core/stages/dev.ts',
   'host/core/stages/qa.ts',
   'host/core/stages/acceptance.ts',
+  'host/core/stages/final.ts',
   'host/core/clarify-log.ts',
   'host/core/confirm.ts', // PRD 确认单（ADR-0011 ①）：纯函数模块，也要同步到 profile 副本
   'host/core/prd-revise.ts', // PRD 续跑改写（continuable）：同上，纯逻辑 + 投递循环，漏同步则续跑静默失效
@@ -95,7 +97,7 @@ const FILES = [
 
 if (!existsSync(PROFILE)) {
   console.error(`❌ profile 副本不存在：${PROFILE}`)
-  console.error(`   请先运行：dsh plugin --profile ${PROFILE_NAME} add file:./plugins/dsh-plugin-teamflow`)
+  console.error(`   请先运行：dsh plugin --profile ${PROFILE_NAME} add file:./plugins/dsh-plugin-teamflow-auf`)
   process.exit(1)
 }
 
@@ -233,7 +235,7 @@ try {
 }
 
 /* ── 3d) 校正 profile 的依赖声明：必须指向**本地仓库**，不能是版本号 ──────────────
- * 根因（2026-10-19 真机实锤）：profile 的 package.json 里写着 `"dsh-plugin-teamflow": "0.2.9"`
+ * 根因（2026-10-19 真机实锤）：profile 的 package.json 里写着 `"dsh-plugin-teamflow-auf": "0.2.9"`
  * ⇒ 任何一次 `pnpm install` / `dsh plugin add` / `dsh plugin update` 都会**按这个版本重装**，
  * 把 deploy 刚同步进去的开发副本打回旧版（实测：01:31 一次 install ⇒ 01:10 起的 run 全跑在 0.2.9 上，
  * 表现为「v0.3.0 就修好的 signal bug 复发」）。
@@ -244,10 +246,10 @@ try {
   if (existsSync(profilePkgPath)) {
     const raw = readFileSync(profilePkgPath, 'utf8')
     const pkg = JSON.parse(raw)
-    const cur = pkg.dependencies && pkg.dependencies['dsh-plugin-teamflow']
+    const cur = pkg.dependencies && pkg.dependencies['dsh-plugin-teamflow-auf']
     const want = `file:${ROOT.split('\\').join('/')}`
     if (cur && cur !== want) {
-      pkg.dependencies['dsh-plugin-teamflow'] = want
+      pkg.dependencies['dsh-plugin-teamflow-auf'] = want
       // 保留原格式缩进（profile 的 package.json 是 2 空格）
       writeFileSync(profilePkgPath, JSON.stringify(pkg, null, 2) + '\n')
       console.log(`🔧 profile 依赖声明已校正：${cur} → ${want}`)

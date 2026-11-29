@@ -12,7 +12,7 @@
  */
 import { defineConfig } from 'tsdown'
 
-const ID = 'dsh-plugin-teamflow'
+const ID = 'dsh-plugin-teamflow-auf'
 
 export default defineConfig({
   name: `${ID}/client`,

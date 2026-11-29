@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — token 计量（官方口径）。
+ * dsh-plugin-teamflow-auf core — token 计量（官方口径）。
  * 依赖：types.ts、context.ts（runtime.sessionProjections）。
  *
  * 口径与模型 provider 账单一致（模型无关）：

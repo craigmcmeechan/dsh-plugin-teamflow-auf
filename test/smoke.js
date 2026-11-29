@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — smoke test（无外部依赖，node test/smoke.js 直接运行）。
+ * dsh-plugin-teamflow-auf — smoke test（无外部依赖，node test/smoke.js 直接运行）。
  *
  * 1) 校验 TEAMFLOW_DESCRIPTORS 满足 typert registry 的 validateInvocation 规则
  *    （id/service/namespace/method/参数 wire 唯一/src-json codec/endpoint 唯一）
@@ -139,7 +139,7 @@ console.log('── 3) host 模块结构 ──')
 // 这里写**相对 core 的路径**（含子目录），与 smoke 的「真实文件 ⊆ 清单」门禁同一坐标系。
 const CORE_FILES = [
   'pipeline', 'triage', 'clarify-log', 'confirm', 'prd-revise', 'locale', 'report', 'update-check', 'skill', // core 根：编排门面 + 分诊决策 + 澄清埋点 + PRD 确认单 + PRD 续跑改写 + 语言/汇报横切 + 版本探测
-  'stages/dev', 'stages/qa', 'stages/acceptance', // stages/：流水线各阶段的实现
+  'stages/dev', 'stages/qa', 'stages/acceptance', 'stages/final', // stages/：流水线各阶段的实现
   'agent/context', 'agent/runner', 'agent/guard', 'agent/route', 'agent/metering', // agent/：子代理生命周期
   'workspace/sanity', 'workspace/runlogs', 'workspace/acl-preflight', 'workspace/products', 'workspace/browser-probe', // workspace/
   'workspace/interface-check', // host 侧接口一致性核对（把 0a 从「要求 QA 核对」补成机器判定）
@@ -151,6 +151,7 @@ const hostSrc = [
   readFileSync(join(here, '../host/util.ts'), 'utf8'),
   readFileSync(join(here, '../host/constants.ts'), 'utf8'),
   readFileSync(join(here, '../host/prompts/index.ts'), 'utf8'),
+  readFileSync(join(here, '../host/souls.ts'), 'utf8'),
   readFileSync(join(here, '../host/locales.ts'), 'utf8'),
   readFileSync(join(here, '../host/locales/pipeline.ts'), 'utf8'),
   readFileSync(join(here, '../host/locales/tools.ts'), 'utf8'),
@@ -202,7 +203,7 @@ ok(/from '@deepseek-ai\/dsh-llm'/.test(hostSrc), 'import createUserMessage（dsh
 ok(/function deliverCompletion/.test(hostSrc), 'deliverCompletion 函数')
 ok(/parent\.status === 'idle'\) parent\.followup\(message\)/.test(hostSrc), 'idle → followup 唤醒')
 ok(/else parent\.inject\(message\)/.test(hostSrc), 'running → inject 注入')
-ok(/kind: 'plugin:dsh-plugin-teamflow',[\s\S]*form: 'notice'/.test(hostSrc), 'notice 来源标记走 v4 producer-owned（plugin:dsh-plugin-teamflow，不再用退役的 kind:\'plugin\' wrapper）')
+ok(/kind: 'plugin:dsh-plugin-teamflow-auf',[\s\S]*form: 'notice'/.test(hostSrc), 'notice 来源标记走 v4 producer-owned（plugin:dsh-plugin-teamflow-auf，不再用退役的 kind:\'plugin\' wrapper）')
 ok(/deliverCompletion\(journal, parent\)/.test(hostSrc), 'finally 中投递')
 ok(/teamflow_resume/.test(hostSrc), '汇报文本引导断点重跑')
 
@@ -350,8 +351,8 @@ ok(/'run\.hostTooOld'/.test(readFileSync(join(here, '../host/locales/pipeline.ts
 console.log('── 3j) 会话事件 source 走 v4 producer-owned 命名空间（producer-owned source kind 校验）──')
 // 宿主 session-format-v4 的 assertV4MessageSources 拒绝 kind==='plugin' 的退役 wrapper：
 // 插件 inject/append 的事件必须写成 'plugin:<name>'，否则新 run 在事件采纳阶段直接抛错失败（实锤 probe-v3）。
-ok(/kind: 'plugin:dsh-plugin-teamflow'/.test(hostSrc), 'inject 事件 source 全部走 plugin:dsh-plugin-teamflow（v4 producer-owned，index/report/guard/runner 同池）')
-ok(!/kind: 'plugin', plugin: 'dsh-plugin-teamflow'/.test(hostSrc), 'host-pool 无退役 wrapper kind:\'plugin\', plugin: 写法')
+ok(/kind: 'plugin:dsh-plugin-teamflow-auf'/.test(hostSrc), 'inject 事件 source 全部走 plugin:dsh-plugin-teamflow-auf（v4 producer-owned，index/report/guard/runner 同池）')
+ok(!/kind: 'plugin', plugin: 'dsh-plugin-teamflow-auf'/.test(hostSrc), 'host-pool 无退役 wrapper kind:\'plugin\', plugin: 写法')
 
 console.log('── 3i) 任务夹文档制（ADR-0008：活文档版本制 → 需求级任务夹收口）──')
 ok(/runFolderName/.test(utilSrc) && /runFolderName\(new Date\(\), journal\.reqId/.test(pipelineSrc), 'util/pipeline：任务夹命名 <yyyyMMdd>-r<N>[-<slug>]，host 建夹')
@@ -555,7 +556,7 @@ ok(/!verdict\.ok && text && stop === 'completed'/.test(runnerSrc), 'runner：**�
 ok(/setSessionProjections/.test(contextSrc) && /ctx\.inject\(\['sessionProjections'\]/.test(hostSrc), 'host：sessionProjections 走可选 ctx.inject（服务缺失仍加载，计量自动回退）')
 ok(!/static inject = \[[^\]]*sessionProjections/.test(hostSrc), 'host：static inject 不扩可选依赖（否则最小 profile 直接不加载插件）')
 const pkgSrc = readFileSync(join(here, '../package.json'), 'utf8')
-ok(/"version": "0\.3\.5"/.test(pkgSrc), 'package.json：版本 0.3.5（release-v0.3.5 开发线）')
+ok(/"version": "0\.4\.0-auf\.0"/.test(pkgSrc), 'package.json：版本 0.4.0-auf.0（AUF fork 专用线）')
 // 安装期钩子白名单：只有 prepare 可以在消费者安装时**不**运行。
 // 实锤（2026-10-03 用户实锤）：v0.2.5 的 `postinstall: lefthook install` 在**消费者从 registry 安装**时也会跑，
 // 而 lefthook 是 devDependency（tarball 里不存在）⇒ `npm error 'lefthook' 不是内部或外部命令` ⇒ **整个安装失败**。
@@ -714,7 +715,7 @@ console.log('── 5) 安全加固（v0.3.1，持久化逻辑位于 store.js）
 const patchSrc = readFileSync(join(here, '../cordis.patch.yml'), 'utf8')
 ok(!/teamflow-client/.test(patchSrc), 'cordis.patch.yml 不再声明 client host row（自动扫描）')
 ok(/- insert:/.test(patchSrc), 'patch 用 insert 块（顶层 - id: 是替换语义会静默跳过）')
-ok(/name: 'dsh-plugin-teamflow'/.test(patchSrc) && !/name: 'dsh-plugin-teamflow\/host'/.test(patchSrc), 'entry 名用包根（子路径行导致 clientModules 扫不到 dsh.client）')
+ok(/name: 'dsh-plugin-teamflow-auf'/.test(patchSrc) && !/name: 'dsh-plugin-teamflow-auf\/host'/.test(patchSrc), 'entry 名用包根（子路径行导致 clientModules 扫不到 dsh.client）')
 ok(/s\.includes\('\.\.'\)/.test(utilSrc), 'normalizeRoot 拒绝 .. 穿越段')
 ok(/s\.startsWith\('\/'\)/.test(utilSrc) && /\^\[a-zA-Z\]:/.test(utilSrc), 'normalizeRoot 拒绝绝对路径/盘符')
 ok(/copyFileSync\(file, file \+ '\.bak'\)/.test(storeSrc), '写前保留 .bak 备份')

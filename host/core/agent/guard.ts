@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — 子代理单调用护栏 v2（进行中退化检测，纯进度信号）。
+ * dsh-plugin-teamflow-auf core — 子代理单调用护栏 v2（进行中退化检测，纯进度信号）。
  * 依赖：constants + types。
  *
  * 背景（实锤）：① QA 子代理推理复读死循环 38 分钟烧 481 万 token 零产出；
@@ -153,7 +153,7 @@ function injectReminder(run: SubagentRunLike, text: string, locale: HostLocale):
     agent.inject(createUserMessage({
       content: [{ type: 'text', text }],
       // form:'notice' 必须带 summary（宿主 ContextFormed 判别式要求一行说明）
-      source: { kind: 'plugin:dsh-plugin-teamflow', form: 'notice', summary: t(locale, 'guard.noticeSummary') },
+      source: { kind: 'plugin:dsh-plugin-teamflow-auf', form: 'notice', summary: t(locale, 'guard.noticeSummary') },
     }))
   } catch (e) { /* 注入失败静默 */ }
 }

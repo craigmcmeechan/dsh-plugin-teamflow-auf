@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 产品线装配（全局面板数据面）测试。
+ * dsh-plugin-teamflow-auf — 产品线装配（全局面板数据面）测试。
  *
  * 全局面板（侧边栏图标 + root `main` 面板）没有会话上下文，宿主改由「产品线 key」
  * 装配数据：本测试覆盖 core/workspace/products.ts 的纯装配逻辑 + 两个空态：

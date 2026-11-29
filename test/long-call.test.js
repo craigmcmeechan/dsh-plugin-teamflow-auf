@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 「单条命令跑太久」告警的判定与接线。
+ * dsh-plugin-teamflow-auf — 「单条命令跑太久」告警的判定与接线。
  *
  * 事故（2026-10-28 tf-mvpjqs87-14qdxa）：QA 把 10 个 Java 探针串进一条 pwsh，第 10 个卡死
  * （`SiZhuTierSweep`，整盘排盘），整条命令跑满工具上限 600s 被杀 → 前 9 个探针的成果一起作废；

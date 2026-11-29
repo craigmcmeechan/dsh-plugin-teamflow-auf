@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — resolveChildRoute 路由解析（2026-10-29 修复 run tf-mvsgetmy-ldop5j）。
+ * dsh-plugin-teamflow-auf — resolveChildRoute 路由解析（2026-10-29 修复 run tf-mvsgetmy-ldop5j）。
  *
  * 动机：UI 切模型只更新父 session 的 `model/selection`（待生效）与全局默认（agentDefaultModel），
  * 不 append `request/header`；requestHeader 仅在父 agent 实际发请求后才刷新 ⇒ 切模型后陈旧。

@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 档位→阶段集（resolveStages）行为测试（ADR-0004 差异执行）。
+ * dsh-plugin-teamflow-auf — 档位→阶段集（resolveStages）行为测试（ADR-0004 差异执行）。
  * 纯函数测试：直接 import host/constants.ts（零依赖），验证五档阶段集展开逻辑。
  */
 import { resolveStages, STAGE_POLICY } from '../host/constants.ts'

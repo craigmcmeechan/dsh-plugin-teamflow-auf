@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — 澄清闸门的可观测埋点（ADR-0010 D1/D2）。
+ * dsh-plugin-teamflow-auf core — 澄清闸门的可观测埋点（ADR-0010 D1/D2）。
  *
  * **为什么单独一个模块、而不是塞进 journal**：澄清命中时 `teamflow_start` 返回
  * `needs-clarification` 且**不建 run** —— 那一刻 journal 还不存在。而 `journal.triage.blockers`

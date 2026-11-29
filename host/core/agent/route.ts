@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — 子代理路由解析 + 续跑 stage 收尾（纯函数，无宿主私有包依赖）。
+ * dsh-plugin-teamflow-auf core — 子代理路由解析 + 续跑 stage 收尾（纯函数，无宿主私有包依赖）。
  *
  * 为什么单独成文件：这两个函数是纯逻辑（只依赖 `context.runtime` 的可选注入 + 入参），原本住在
  * runner.ts 里；但 runner.ts 顶层 import 了 guard.ts（`@deepseek-ai/dsh-llm`）与 util.ts（同款宿主

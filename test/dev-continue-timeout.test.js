@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow — 续跑 noText 超时 / stage 收尾（2026-10-29 修复 run tf-mvsgetmy-ldop5j）。
+ * dsh-plugin-teamflow-auf — 续跑 noText 超时 / stage 收尾（2026-10-29 修复 run tf-mvsgetmy-ldop5j）。
  *
  * 动机（真机实证）：resume 复活的 child 单 turn 正常跑 90 分钟、160+ 步，旧 waitMs=25 分钟墙钟
  * 到顶 → 判 noText 失败；且 noText 分支**完全不动 stage** ⇒ 复用 resume 前的旧 stage，endedAt

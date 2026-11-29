@@ -1,5 +1,5 @@
 /**
- * dsh-plugin-teamflow core — 团队注册表（多团队配置管理）。
+ * dsh-plugin-teamflow-auf core — 团队注册表（多团队配置管理）。
  * 每个 workspace 一份 teams.json，定义可用团队及其流水线配置。
  * TeamRegistry 负责加载/解析/提供团队配置。
  */
@@ -14,6 +14,8 @@ export interface TeamStage {
   role: string
   optional?: boolean
   promptKey?: string
+  /** AUF soul 键（docs/agents/system-prompts/ 的精简版，见 host/souls.ts）；缺省 = 不注入 soul。 */
+  soulKey?: string
 }
 
 /** 团队配置。 */
@@ -63,9 +65,35 @@ const BUILTIN_DEV_TEAM: TeamConfig = {
   mode: 'auto',
 }
 
+/**
+ * AUF 团队（本 fork 的单一项目专用团队）：Application UI Framework 研发流水线。
+ * 阶段与 AUF 仓库 `docs/agents/system-prompts/` 的八个 agent soul 一一映射；
+ * 额外的 `f` 阶段 = 终审复核（独立复审 + 框架门禁，恒为必需——见 constants.STAGE_POLICY）。
+ */
+const BUILTIN_AUF_TEAM: TeamConfig = {
+  id: 'auf',
+  name: 'AUF 框架研发',
+  nameEn: 'AUF Framework R&D',
+  icon: '🏛️',
+  description: '编排→调研→架构→实现→测试→复审→终审',
+  descriptionEn: 'orchestrate → research → architect → implement → test → review → final gate',
+  stages: [
+    { key: 'prd', label: 'PRD 产品需求', role: '编排者 · 规划与分诊', promptKey: 'prd', soulKey: 'orchestrator' },
+    { key: 'design', label: 'UI/UX 设计', role: '研究员 · 证据采集', optional: true, promptKey: 'design', soulKey: 'researcher' },
+    { key: 'scaffold', label: '架构规划', role: '架构师 · 契约与边界', optional: true, promptKey: 'scaffold', soulKey: 'architect' },
+    { key: 'tech', label: '技术方案', role: '架构师 · 技术方案', promptKey: 'tech', soulKey: 'architect' },
+    { key: 'dev', label: '开发', role: '实现者 · 有界交付', promptKey: 'dev', soulKey: 'implementer' },
+    { key: 'qa', label: 'QA 测试', role: '测试工程师 · 对抗探针', promptKey: 'qa', soulKey: 'testEngineer' },
+    { key: 'acceptance', label: '产品验收', role: '复审者 · 独立复核', promptKey: 'acceptance', soulKey: 'reviewer' },
+    { key: 'f', label: '终审复核', role: '文档 · 安全复核', promptKey: 'f', soulKey: 'documentation' },
+  ],
+  mode: 'auto',
+}
+
 /** 内置团队 id → 英文展示名（存量 teams.json 没有 nameEn 字段时的回落表）。 */
 const BUILTIN_EN: Record<string, { name: string; description: string }> = {
   dev: { name: 'Software Development', description: 'PRD → design → tech → dev → QA → acceptance' },
+  auf: { name: 'AUF Framework R&D', description: 'orchestrate → research → architect → implement → test → review → final gate' },
 }
 
 /**
@@ -85,10 +113,10 @@ export function teamDescOf(locale: string, team: TeamConfig | null | undefined):
   return team.description || ''
 }
 
-/** 默认团队配置文件内容。 */
+/** 默认团队配置文件内容（含 AUF 团队——本 fork 的单一项目专用团队）。 */
 const DEFAULT_TEAMS_FILE: TeamsFile = {
   version: 1,
-  teams: [BUILTIN_DEV_TEAM],
+  teams: [BUILTIN_DEV_TEAM, BUILTIN_AUF_TEAM],
 }
 
 /** 获取团队配置文件路径。 */
@@ -96,18 +124,26 @@ function teamsFile(projectKey: string): string {
   return join(teamflowRoot(), projectKey, 'teams.json')
 }
 
-/** 加载团队配置。不存在时创建默认。 */
+/**
+ * 加载团队配置。不存在时创建默认。
+ * AUF 团队是本 fork 的**内置团队**：存量 teams.json 没有它时在内存中并入
+ * （不落盘改写用户数据；单项目 fork 下该并入是刻意且无副作用的）。
+ */
 export function loadTeams(projectKey: string): TeamConfig[] {
   const file = teamsFile(projectKey)
+  let teams: TeamConfig[] | null = null
   try {
     if (existsSync(file)) {
       const raw = JSON.parse(readFileSync(file, 'utf8')) as TeamsFile
-      if (raw && Array.isArray(raw.teams)) return raw.teams
+      if (raw && Array.isArray(raw.teams)) teams = raw.teams
     }
   } catch (e) { /* 解析失败走默认 */ }
-  // 创建默认配置
-  saveTeams(projectKey, DEFAULT_TEAMS_FILE.teams)
-  return DEFAULT_TEAMS_FILE.teams
+  if (!teams) {
+    saveTeams(projectKey, DEFAULT_TEAMS_FILE.teams)
+    return DEFAULT_TEAMS_FILE.teams
+  }
+  if (!teams.some((t) => t.id === 'auf')) teams = [...teams, BUILTIN_AUF_TEAM]
+  return teams
 }
 
 /** 保存团队配置。 */
@@ -135,4 +171,4 @@ export function getActiveStages(team: TeamConfig, options?: { needDesign?: boole
 }
 
 /** 导出内置团队定义（供 UI 和描述符使用）。 */
-export { BUILTIN_DEV_TEAM }
+export { BUILTIN_DEV_TEAM, BUILTIN_AUF_TEAM }
