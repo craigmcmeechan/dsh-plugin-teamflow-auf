@@ -20,7 +20,6 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { readJsonAny, writeJson, teamflowRoot } from '../../store.ts'
-import { envFlagOn } from '../util.ts'
 import { PLUGIN_PACKAGE_NAME, UPDATE_CHECK_TTL_MS, UPDATE_CHECK_TIMEOUT_MS } from '../constants.ts'
 
 /** 官方 npm 源（探测只问它一个；用户配了镜像也不改变——探测不是安装，不需要跟随安装源）。 */
